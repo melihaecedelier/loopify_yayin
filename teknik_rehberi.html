@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Baloo+2:wght@700;800&display=swap');
+:root { --pembe:#e0598b; --koyu:#7a2e50; --metin:#8a4a63; --cizgi:#f1dde5; --yuzey:#ffffff; --yumusak:#fdf6f8; }
+* { box-sizing:border-box; }
+html,body { margin:0; font-family:'Nunito',sans-serif; background:transparent; color:var(--metin); }
+button { font:800 .82rem 'Nunito',sans-serif; color:var(--pembe); background:#fff; border:1.5px solid #f6c3d6; border-radius:999px;
+  padding:7px 13px; cursor:pointer; transition:background .15s, color .15s, transform .15s; }
+button:hover, button.aktif { background:linear-gradient(135deg,#f38bb0,#e0598b); border-color:transparent; color:#fff; }
+button:active { transform:scale(.97); } button:disabled { opacity:.45; cursor:default; background:#fff; color:var(--pembe); }
+h3 { margin:0 0 8px; font:800 1.02rem 'Baloo 2',sans-serif; color:var(--koyu); }
+.kart { background:var(--yuzey); border:1px solid var(--cizgi); border-radius:22px; box-shadow:0 10px 26px rgba(122,46,80,.08); }
+.kap { display:grid; grid-template-columns:262px 1fr; gap:14px; align-items:start; }
+.liste { padding:14px; display:flex; flex-direction:column; gap:7px; }
+.liste > b { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--koyu); margin-bottom:2px; }
+.teknik { display:flex; align-items:center; gap:10px; text-align:left; border-radius:14px; padding:6px 8px; line-height:1.15; }
+.teknik canvas { flex:none; width:58px; height:34px; border-radius:8px; background:#f4ebdd; }
+.teknik small { display:block; font-weight:700; font-size:.68rem; opacity:.85; }
+.lejant { margin-top:6px; display:flex; flex-direction:column; gap:6px; font-size:.75rem; font-weight:700; padding:10px; border-radius:12px; background:var(--yumusak); }
+.lejant i { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:-3px; margin-right:6px; }
+.lejant i.c { background:#e0598b; border:2px solid #fff; box-shadow:0 0 0 1px #e0598b; } .lejant i.g { background:#fff; border:3px solid #7a2e50; }
+.lejant i.o { border-radius:2px; height:4px; width:16px; vertical-align:2px; background:repeating-linear-gradient(90deg,#e0598b 0 5px,transparent 5px 8px); }
+.ana { padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.bas { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+.bas h2 { margin:0; font:800 1.6rem 'Baloo 2',sans-serif; color:var(--koyu); line-height:1.1; } .bas p { margin:4px 0 0; font-size:.86rem; max-width:540px; }
+.etiketler { display:flex; flex-wrap:wrap; gap:6px; align-items:center; max-width:340px; justify-content:flex-end; }
+.etiket { font-size:.7rem; font-weight:800; padding:3px 9px; border-radius:999px; background:#f4ecfd; color:#7d55b0; }
+.etiket.p { background:#fdeef3; color:#b04a73; }
+.sahne { border-radius:18px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--cizgi); line-height:0; }
+.sahne canvas { width:100%; display:block; }
+.adim { display:flex; gap:12px; align-items:center; background:var(--yumusak); border-radius:14px; padding:10px 14px; min-height:58px; }
+.adim .no { flex:none; font:800 1rem 'Baloo 2',sans-serif; color:#fff; background:var(--pembe); border-radius:999px; padding:4px 12px; }
+.adim p { margin:0; font-size:.95rem; font-weight:700; color:var(--koyu); line-height:1.35; }
+.kontrol { display:flex; align-items:center; gap:8px; }
+.noktalar { flex:1; display:flex; justify-content:center; gap:8px; }
+.noktalar i { width:11px; height:11px; border-radius:50%; background:var(--cizgi); cursor:pointer; transition:transform .2s; }
+.noktalar i.gecti { background:#f0bfd0; } .noktalar i.su { background:var(--pembe); transform:scale(1.35); }
+.alt { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.alt ul { margin:0; padding-left:18px; font-size:.84rem; line-height:1.5; } .alt li { margin-bottom:4px; }
+body.koyu { --yuzey:#2a1a23; --yumusak:#341f2b; --cizgi:#4a2c3b; --metin:#d9bccb; --koyu:#f6dbe8; }
+body.koyu button { background:#2a1a23; border-color:#5a3346; color:#ff9cc0; }
+body.koyu button:hover, body.koyu button.aktif { background:linear-gradient(135deg,#f38bb0,#e0598b); color:#fff; }
+body.koyu .etiket { background:#3d2a52; color:#d9c2ff; } body.koyu .etiket.p { background:#4a2335; color:#ffc2d8; }
+@media (max-width: 900px) { .kap { grid-template-columns:1fr; } .alt { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="kok"></div>
+<script>
+const AYAR = __AYAR__;      // {dil, tema, mod: 'kanavice' | 'tig' | 'sis'}
+const EN = AYAR.dil === 'en';
+const L = (tr, en) => EN ? en : tr;
+document.documentElement.lang = EN ? 'en' : 'tr';
+if (AYAR.tema === 'koyu') document.body.classList.add('koyu');
+
+// ================================================================ çizim yardımcıları (1000 × 560 sanal alan)
+const PEMBE = '#e0598b', IP2 = '#7d62b8', YESIL = '#6a9a48';
+function rgb(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+function ton(h, k){ const c = rgb(h).map(v => Math.max(0, Math.min(255, Math.round(k>1 ? v+(255-v)*(k-1) : v*k)))); return `rgb(${c})`; }
+const uz = (a,b) => Math.hypot(b[0]-a[0], b[1]-a[1]);
+const ek = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+function catmull(p, n=8) { if (p.length < 3) return p; const o = [], P = i => p[Math.max(0, Math.min(p.length-1, i))];
+  for (let i=0;i<p.length-1;i++) for (let k=0;k<n;k++){ const t=k/n, t2=t*t, t3=t2*t, a=P(i-1), b=P(i), c=P(i+1), d=P(i+2);
+    o.push([0,1].map(j => 0.5*((2*b[j]) + (-a[j]+c[j])*t + (2*a[j]-5*b[j]+4*c[j]-d[j])*t2 + (-a[j]+3*b[j]-3*c[j]+d[j])*t3))); }
+  o.push(p[p.length-1]); return o; }
+function ip(ctx, pts, renk, w, opt = {}) {           // bükümlü iplik
+  if (pts.length < 2) return; if (opt.yumusak) pts = catmull(pts, 10);
+  const yol = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0], pts[i][1]); if (opt.kapali) ctx.closePath(); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (opt.saydam) ctx.globalAlpha = opt.saydam;
+  ctx.save(); ctx.translate(w*0.12, w*0.22); ctx.strokeStyle = 'rgba(40,25,20,.25)'; ctx.lineWidth = w*1.15; yol(); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = ton(renk, 0.8); ctx.lineWidth = w; yol(); ctx.stroke();
+  ctx.strokeStyle = ton(renk, 1.02); ctx.lineWidth = w*0.58; yol(); ctx.stroke();
+  const adim = Math.max(3, w*0.62); ctx.lineWidth = Math.max(0.6, w*0.13);
+  for (let i=1;i<pts.length;i++){ const a = pts[i-1], b = pts[i], d = uz(a,b); if (d < 0.01) continue;
+    const ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, r = w*0.42;
+    for (let s = (i*7.3) % adim; s < d; s += adim) { const mx = a[0]+ux*s, my = a[1]+uy*s;
+      ctx.strokeStyle = ton(renk, 0.66); ctx.beginPath(); ctx.moveTo(mx-nx*r-ux*r*0.6, my-ny*r-uy*r*0.6); ctx.lineTo(mx+nx*r+ux*r*0.6, my+ny*r+uy*r*0.6); ctx.stroke(); } }
+  ctx.restore();
+}
+function nokta(ctx, p, n, tip) {                       // numaralı çıkış (dolu) / giriş (halka) noktası
+  ctx.save(); ctx.lineWidth = 4;
+  if (tip === 'cik') { ctx.fillStyle = PEMBE; ctx.strokeStyle = '#fff'; } else { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = '#7a2e50'; }
+  ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  if (n !== undefined) { ctx.font = '800 26px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const ly = p[1] + (tip === 'cik' ? 36 : -34); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(n, p[0], ly); ctx.fillStyle = '#7a2e50'; ctx.fillText(n, p[0], ly); }
+  ctx.restore();
+}
+function ok(ctx, pts) {                                // hareket yönünü gösteren kesik ok
+  const q = catmull(pts, 12); ctx.save(); ctx.strokeStyle = PEMBE; ctx.fillStyle = PEMBE; ctx.lineWidth = 5; ctx.setLineDash([14, 10]); ctx.lineCap = 'round';
+  ctx.beginPath(); q.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.setLineDash([]);
+  const a = q[q.length-1], b = q[Math.max(0, q.length-4)], ang = Math.atan2(a[1]-b[1], a[0]-b[0]);
+  ctx.beginPath(); ctx.moveTo(a[0]+Math.cos(ang)*8, a[1]+Math.sin(ang)*8); ctx.lineTo(a[0]+Math.cos(ang+2.5)*22, a[1]+Math.sin(ang+2.5)*22); ctx.lineTo(a[0]+Math.cos(ang-2.5)*22, a[1]+Math.sin(ang-2.5)*22); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function yazi(ctx, m, p, boy=24, renk='#7a2e50') { ctx.save(); ctx.font = `800 ${boy}px Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(m, p[0], p[1]); ctx.fillStyle = renk; ctx.fillText(m, p[0], p[1]); ctx.restore(); }
+function zemin(ctx, renk = '#f4ebdd') { ctx.fillStyle = renk; ctx.fillRect(0, 0, 1000, 560);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let y=0;y<560;y+=6) ctx.fillRect(0, y, 1000, 2); }
+function igne(ctx, p, aci, renk = '#e7e8ea') {          // dikiş iğnesi; ucu p'de, aci derece
+  const r = aci*Math.PI/180, Lg = 210, ux = Math.cos(r), uy = Math.sin(r), nx = -uy, ny = ux, e = [p[0]+ux*Lg, p[1]+uy*Lg];
+  ctx.save(); const g = ctx.createLinearGradient(p[0]-nx*5, p[1]-ny*5, p[0]+nx*5, p[1]+ny*5); g.addColorStop(0, '#8d9096'); g.addColorStop(0.5, '#f6f7f8'); g.addColorStop(1, '#7b7e84');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0]+ux*40-nx*4, p[1]+uy*40-ny*4); ctx.lineTo(e[0]-nx*4.5, e[1]-ny*4.5);
+  ctx.arc(e[0], e[1], 4.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx)); ctx.lineTo(p[0]+ux*40+nx*4, p[1]+uy*40+ny*4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#6b6e74'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#efe5d3'; ctx.beginPath(); ctx.ellipse(e[0]-ux*16, e[1]-uy*16, 9, 2, r, 0, Math.PI*2); ctx.fill();
+  ctx.restore(); return [e[0]-ux*16, e[1]-uy*16];
+}
+
+// ================================================================ KANAVİÇE
+const KH = 80, KX = 60, KY = 40, H = (i, j) => [KX + KH*i, KY + KH*j];
+function aida(ctx, x0=0, x1=1000) { ctx.fillStyle = '#f1e8d8'; ctx.fillRect(x0, 0, x1-x0, 560);
+  for (let i=0;i<=12;i++) for (let j=0;j<=7;j++) { const [x,y] = H(i,j); if (x < x0-10 || x > x1+10) continue;
+    ctx.fillStyle = '#f9f4ea'; ctx.fillRect(x+10, y+10, KH-20, KH-20); ctx.fillStyle = '#cdbb9d'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI*2); ctx.fill(); } }
+const KW = 17;
+const egik = (i, j, r = PEMBE, s) => ip(s, [ek(H(i,j+1), H(i+1,j), 0.04), ek(H(i,j+1), H(i+1,j), 0.96)], r, KW);       // "/"
+const ters = (i, j, r = PEMBE, s) => ip(s, [ek(H(i,j), H(i+1,j+1), 0.04), ek(H(i,j), H(i+1,j+1), 0.96)], r, KW);       // "\"
+const capraz = (c, i, j, r) => { egik(i, j, r, c); ters(i, j, r, c); };
+const KANAVICE = [
+  { k:'sema', ad:L('Şemayı okumak','Reading a chart'), alt:L('Kare = çarpı','Square = cross'), zorluk:L('Başlangıç','Basics'), etiket:L('Hazırlık','Preparation'),
+    aciklama:L('Kanaviçe şemasındaki her kare, kumaştaki bir kareye atılan bir çarpıdır.','Each square on a cross-stitch chart is one cross on one square of fabric.'),
+    ipucu:[L('İşe kumaşın ortasından başla: kumaşı ikiye, sonra dörde katlayıp ortayı bul. Şemada da orta genelde oklarla gösterilir.','Start in the middle: fold the fabric in half twice to find the centre; charts usually mark the centre with arrows.'),
+      L('Mulineyi 6 kattan ayırıp genelde 2 kat kullan (14 ct Aida için).','Separate the 6-strand floss and usually stitch with 2 strands on 14 ct Aida.'),
+      L('Kumaşı kasnağa gergin tak; çarpılar daha düzgün olur.','Keep the fabric taut in a hoop for even crosses.')],
+    adim:[
+      { m:L('Şemadaki her kare kumaşta bir kareye denk gelir.','Each chart square matches one square of fabric.'), c:c => semaCiz(c, 0) },
+      { m:L('Sembol ya da renk, hangi iplikle çalışacağını gösterir; renk listesine bak.','The symbol or colour tells you which thread to use; check the key.'), c:c => semaCiz(c, 1) },
+      { m:L('Aynı renkteki kareleri sırayla çarpıyla doldur, sonra sonraki renge geç.','Fill all squares of one colour, then move to the next colour.'), c:c => semaCiz(c, 2) } ] },
+  { k:'tek', ad:L('Tek çarpı','Single cross'), alt:L('4 hamlede bir ilmek','One stitch in 4 moves'), zorluk:L('Kolay','Easy'), etiket:'X',
+    aciklama:L('Kanaviçenin temel ilmeği: iki çapraz iplik bir karenin köşelerini birleştirir.','The basic stitch: two diagonals joining the corners of one square.'),
+    ipucu:[L('Üstteki iplik her çarpıda aynı yöne baksın (örneğin hep \\). Yön değişirse iş dağınık görünür.','Keep the top stitch facing the same way on every cross (e.g. always \\) or the work looks messy.'),
+      L('Arkada düğüm atma; ilk ilmeklerin altından geçirerek ipi sabitle.','Don’t knot at the back; secure the tail under your first stitches.')],
+    adim:[
+      { m:L('Karenin sol alt köşesinden (1) öne çık.','Come up at the bottom-left corner (1).'), c:c => { aida(c); nokta(c, H(5,4), 1, 'cik'); igne(c, H(5,4), -55); } },
+      { m:L('Sağ üst köşeden (2) gir: alttaki / iplik oluştu.','Go down at the top-right corner (2): the bottom / stitch is done.'), c:c => { aida(c); egik(5,3,PEMBE,c); nokta(c, H(5,4), 1, 'cik'); nokta(c, H(6,3), 2, 'gir'); igne(c, H(6,3), -125); } },
+      { m:L('Sağ alt köşeden (3) öne çık.','Come up at the bottom-right corner (3).'), c:c => { aida(c); egik(5,3,PEMBE,c); nokta(c, H(6,4), 3, 'cik'); igne(c, H(6,4), -40); } },
+      { m:L('Sol üst köşeden (4) gir: üstteki \\ iplik çarpıyı tamamlar.','Go down at the top-left corner (4): the top \\ completes the cross.'), c:c => { aida(c); capraz(c,5,3); nokta(c, H(6,4), 3, 'cik'); nokta(c, H(5,3), 4, 'gir'); igne(c, H(5,3), -140); } } ] },
+  { k:'sira', ad:L('Sıra hâlinde çarpı','Row of crosses'), alt:L('Gidiş / ve dönüş \\','Out with /, back with \\'), zorluk:L('Kolay','Easy'), etiket:L('Danimarka yöntemi','Danish method'),
+    aciklama:L('Aynı renkte yan yana çok çarpı varsa önce bütün alt iplikleri, dönüşte üst iplikleri at.','For a run of one colour, work all the bottom stitches first, then all the top ones on the way back.'),
+    ipucu:[L('Bu yöntem ip tasarrufu sağlar ve arka yüz düzgün dikey çizgilerden oluşur.','It saves thread and leaves neat vertical lines on the back.'), L('Tek tek dağınık çarpılarda tek çarpı yöntemini kullan.','Use single crosses for scattered stitches.')],
+    adim:[
+      { m:L('Soldan sağa giderken her kareye yalnızca alt iplik (/) at.','Working left to right, make only the bottom stitch (/) in each square.'), c:c => { aida(c); for (let i=3;i<6;i++) egik(i,3,PEMBE,c); nokta(c, H(6,4), 7, 'cik'); igne(c, H(6,4), -55); ok(c, [[280,470],[520,490],[760,470]]); } },
+      { m:L('Sıranın sonuna kadar / ilmeklerini bitir.','Finish the / stitches to the end of the row.'), c:c => { aida(c); for (let i=3;i<8;i++) egik(i,3,PEMBE,c); } },
+      { m:L('Dönüşte sağdan sola her kareye üst ipliği (\\) at.','Coming back right to left, add the top stitch (\\) to each square.'), c:c => { aida(c); for (let i=3;i<8;i++) egik(i,3,PEMBE,c); for (let i=6;i<8;i++) ters(i,3,PEMBE,c); nokta(c, H(6,4), undefined, 'cik'); igne(c, H(6,4), -40); ok(c, [[760,470],[520,490],[280,470]]); } },
+      { m:L('Sıra tamam: tüm üst iplikler aynı yöne bakıyor.','Row done: all top stitches face the same way.'), c:c => { aida(c); for (let i=3;i<8;i++) capraz(c,i,3); } } ] },
+  { k:'yarim', ad:L('Yarım ve ¾ çarpı','Half & ¾ cross'), alt:L('Gölge ve köşeler','Shading and corners'), zorluk:L('Orta','Medium'), etiket:L('½ · ¾','½ · ¾'),
+    aciklama:L('Yarım çarpı yalnızca / ipliğidir; ¾ çarpı köşegen kenarları yumuşatır.','A half cross is only the / stitch; a ¾ cross smooths diagonal edges.'),
+    ipucu:[L('Yarım çarpı arka planlarda ve hafif gölgelerde ip tasarrufu sağlar.','Half crosses save thread on backgrounds and light shading.'), L('¾ çarpının kısa kolu karenin ortasına, kumaş ipliğini delerek girer.','The short arm of a ¾ cross pierces the fabric in the centre of the square.')],
+    adim:[
+      { m:L('Yarım çarpı: her kareye yalnızca / ipliği at.','Half cross: work only the / stitch in each square.'), c:c => { aida(c); for (let i=3;i<8;i++) egik(i,3,PEMBE,c); } },
+      { m:L('¾ çarpı: önce tam bir / at.','¾ cross: first a full / stitch.'), c:c => { aida(c); egik(5,3,IP2,c); } },
+      { m:L('Sonra köşeden karenin ortasına kısa bir \\ at.','Then a short \\ from a corner to the centre of the square.'), c:c => { aida(c); egik(5,3,IP2,c); ip(c, [ek(H(5,3), H(6,4), 0.04), ek(H(5,3), H(6,4), 0.5)], IP2, KW); nokta(c, H(5,3), 1, 'cik'); nokta(c, ek(H(5,3), H(6,4), 0.5), 2, 'gir'); } },
+      { m:L('Böylece çapraz kenarlar basamaklı değil, yumuşak görünür.','Diagonal edges now look smooth instead of stepped.'), c:c => { aida(c); [[3,4],[4,3],[5,2]].forEach(([i,j]) => capraz(c,i,j,IP2)); [[3,3],[4,2]].forEach(([i,j]) => { egik(i,j,IP2,c); ip(c, [ek(H(i+1,j+1), H(i,j), 0.04), ek(H(i+1,j+1), H(i,j), 0.5)], IP2, KW); }); } } ] },
+  { k:'kontur', ad:L('Gerisingeri kontur','Backstitch outline'), alt:L('Son dokunuş','The finishing touch'), zorluk:L('Kolay','Easy'), etiket:L('Kontur','Outline'),
+    aciklama:L('Çarpılar bitince şeklin çevresi koyu bir iplikle, delikten deliğe gerisingeri işlenir.','Once the crosses are done, outline the shape hole to hole in backstitch with a dark thread.'),
+    ipucu:[L('Kontur için genelde 1 kat iplik yeterli; çizgi ince ve keskin olur.','One strand is usually enough for outlines, giving a fine crisp line.')],
+    adim:[
+      { m:L('Çarpılar hazır. Kontur için koyu bir renk seç.','The crosses are done; pick a dark colour for the outline.'), c:c => { aida(c); for (let i=4;i<7;i++) for (let j=2;j<4;j++) capraz(c,i,j); } },
+      { m:L('Bir ilmek ileride (1) çık, geri dönüp başlangıç deliğinden (2) gir.','Come up one hole ahead (1), go back down into the starting hole (2).'), c:c => { aida(c); for (let i=4;i<7;i++) for (let j=2;j<4;j++) capraz(c,i,j); ip(c, [H(4,2), H(5,2)], '#3a2530', 9); nokta(c, H(5,2), 1, 'cik'); nokta(c, H(4,2), 2, 'gir'); } },
+      { m:L('Şeklin çevresini böyle dolaş.','Work all the way around the shape.'), c:c => { aida(c); for (let i=4;i<7;i++) for (let j=2;j<4;j++) capraz(c,i,j);
+          [[H(4,2),H(5,2)],[H(5,2),H(6,2)],[H(6,2),H(7,2)],[H(7,2),H(7,3)],[H(7,3),H(7,4)],[H(7,4),H(6,4)],[H(6,4),H(5,4)],[H(5,4),H(4,4)],[H(4,4),H(4,3)],[H(4,3),H(4,2)]].forEach(([a,b]) => ip(c, [ek(a,b,0.03), ek(a,b,0.97)], '#3a2530', 9)); } } ] },
+];
+function semaCiz(c, k) {                               // sol: şema, sağ: kumaş
+  zemin(c, '#fff'); const S = [[0,1,1,0,1,1,0],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]], hx = 50, ox = 60, oy = 60;
+  S.forEach((r, j) => r.forEach((v, i) => { c.fillStyle = v ? (k ? '#e0598b' : '#fbe3ec') : '#fff'; c.fillRect(ox+i*hx, oy+j*hx, hx, hx);
+    if (v) { c.fillStyle = k ? '#fff' : '#e0598b'; c.font = '800 28px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♥', ox+i*hx+hx/2, oy+j*hx+hx/2+2); } }));
+  c.strokeStyle = 'rgba(90,60,75,.35)'; c.lineWidth = 1.5; for (let i=0;i<=7;i++){ c.beginPath(); c.moveTo(ox+i*hx, oy); c.lineTo(ox+i*hx, oy+6*hx); c.stroke(); }
+  for (let j=0;j<=6;j++){ c.beginPath(); c.moveTo(ox, oy+j*hx); c.lineTo(ox+7*hx, oy+j*hx); c.stroke(); }
+  if (k >= 1) { c.fillStyle = '#e0598b'; c.fillRect(ox, oy+6*hx+40, 34, 34); c.fillStyle = '#fff'; c.font = '800 22px sans-serif'; c.textAlign = 'center'; c.fillText('♥', ox+17, oy+6*hx+58);
+    yazi(c, L('= Gül (2 kat)', '= Rose (2 strands)'), [ox+150, oy+6*hx+57], 24); }
+  c.save(); c.beginPath(); c.roundRect(470, 20, 510, 520, 20); c.clip(); c.fillStyle = '#f1e8d8'; c.fillRect(470, 0, 530, 560);
+  c.translate(470, 30); c.scale(0.62, 0.62); c.translate(-KX+20, -KY+20); aida(c, 0, 1000);
+  const say = k === 0 ? 1 : k === 1 ? 4 : 99; let n = 0;
+  S.forEach((r, j) => r.forEach((v, i) => { if (v && n++ < say) capraz(c, i, j); }));
+  c.strokeStyle = PEMBE; c.lineWidth = 6; c.strokeRect(H(1,0)[0], H(1,0)[1], KH, KH); c.restore();
+  ok(c, [[420,230],[440,205],[472,225]]);
+  c.strokeStyle = PEMBE; c.lineWidth = 4; c.strokeRect(ox+hx, oy, hx, hx);
+}
+
+// ================================================================ TIĞ
+const TIG_R = '#e0598b', TIG_I = '#8e6cc9';
+function kanca(c, uc, aci, halkaSay = 1, opt = {}) {    // tığ: ucu 'uc'da, sap 'aci' yönünde; üzerinde halkaSay halka
+  const r = aci*Math.PI/180, ux = Math.cos(r), uy = Math.sin(r), nx = -uy, ny = ux, R = opt.renk || TIG_I;
+  const halkaM = i => [uc[0]+ux*(78+i*40), uc[1]+uy*(78+i*40)];
+  const halkaYol = (i, yarim) => { const m = halkaM(i), o = []; for (let k=0;k<=24;k++){ const t = (yarim ? -Math.PI/2 + k/24*Math.PI : k/24*Math.PI*2); o.push([m[0]+ux*Math.cos(t)*12+nx*Math.sin(t)*30, m[1]+uy*Math.cos(t)*12+ny*Math.sin(t)*30]); } return o; };
+  for (let i=0;i<halkaSay;i++) ip(c, halkaYol(i), R, 11, {kapali:true});                 // halkaların arka yarısı
+  const s0 = [uc[0]+ux*14, uc[1]+uy*14], s1 = [uc[0]+ux*430, uc[1]+uy*430], s2 = [uc[0]+ux*760, uc[1]+uy*760];
+  c.save(); c.lineCap = 'round';
+  c.strokeStyle = 'rgba(40,25,20,.22)'; c.lineWidth = 20; c.beginPath(); c.moveTo(s0[0]+4, s0[1]+7); c.lineTo(s2[0]+4, s2[1]+7); c.stroke();
+  const g = c.createLinearGradient(uc[0]-nx*10, uc[1]-ny*10, uc[0]+nx*10, uc[1]+ny*10); g.addColorStop(0, '#9aa0a8'); g.addColorStop(0.45, '#f3f5f7'); g.addColorStop(1, '#868b93');
+  c.strokeStyle = g; c.lineWidth = 15; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.stroke();
+  const g2 = c.createLinearGradient(s1[0]-nx*16, s1[1]-ny*16, s1[0]+nx*16, s1[1]+ny*16); g2.addColorStop(0, '#d14a7c'); g2.addColorStop(0.45, '#f7a8c6'); g2.addColorStop(1, '#c03c6c');
+  c.strokeStyle = g2; c.lineWidth = 30; c.beginPath(); c.moveTo(s1[0]+ux*20, s1[1]+uy*20); c.lineTo(s2[0], s2[1]); c.stroke();
+  c.fillStyle = '#868b93'; c.beginPath(); c.arc(uc[0]+ux*12, uc[1]+uy*12, 8, 0, Math.PI*2); c.fill();                       // uç
+  c.fillStyle = '#5d6168'; c.beginPath(); c.moveTo(uc[0]+ux*16-nx*7, uc[1]+uy*16-ny*7); c.lineTo(uc[0]+ux*34-nx*1, uc[1]+uy*34-ny*1); c.lineTo(uc[0]+ux*22-nx*8, uc[1]+uy*22-ny*8); c.closePath(); c.fill();   // kanca çentiği
+  c.restore();
+  for (let i=0;i<halkaSay;i++) ip(c, halkaYol(i, true), R, 11);                           // halkaların ön yarısı
+  if (opt.sar) { const m = [uc[0]+ux*44, uc[1]+uy*44]; ip(c, [[m[0]+nx*40+ux*10, m[1]+ny*40+uy*10], [m[0]+nx*18, m[1]+ny*18], [m[0]-nx*24, m[1]-ny*24], [m[0]-nx*34+ux*26, m[1]-ny*34+uy*26]], R, 11, {yumusak:true}); }
+  return { uc, halkaM, ux, uy, nx, ny };
+}
+function yumak(c, bas, R = TIG_I) { ip(c, [bas, [bas[0]+40, bas[1]+90], [960, 470], [990, 540]], R, 11, {yumusak:true});
+  c.save(); c.fillStyle = ton(R, 0.85); c.beginPath(); c.arc(985, 548, 60, 0, Math.PI*2); c.fill(); c.strokeStyle = ton(R, 1.2); c.lineWidth = 5;
+  for (let k=0;k<5;k++){ c.beginPath(); c.arc(985, 548, 50, -2.6+k*0.25, -0.6+k*0.25); c.stroke(); } c.restore(); }
+// önceki sıra: yan yana sık iğneler (üst halkaları y=ust)
+const SIRA_X = i => 150 + i*86, SIRA_UST = 380;
+function onceSira(c, n = 8, R = TIG_I, haric = -1) {
+  for (let i=0;i<n;i++){ const x = SIRA_X(i); if (i === haric) continue;
+    ip(c, [[x-22, 520],[x-14, 450],[x-6, SIRA_UST+16]], R, 11, {yumusak:true}); ip(c, [[x+22, 520],[x+14, 450],[x+6, SIRA_UST+16]], R, 11, {yumusak:true});
+    ip(c, [[x-38, SIRA_UST], [x, SIRA_UST-18], [x+38, SIRA_UST], [x, SIRA_UST+20], [x-38, SIRA_UST]], R, 11, {yumusak:true, kapali:true}); }
+}
+function yeniIlmek(c, i, tur, R = TIG_R) {             // önceki sıranın i. ilmeğinin üstüne yeni ilmek
+  const x = SIRA_X(i), boy = { sik:110, yarim:160, cubuk:220 }[tur], ust = SIRA_UST - boy;
+  ip(c, [[x-12, SIRA_UST-4],[x-10, (SIRA_UST+ust)/2],[x-6, ust+16]], R, 11, {yumusak:true}); ip(c, [[x+12, SIRA_UST-4],[x+10, (SIRA_UST+ust)/2],[x+6, ust+16]], R, 11, {yumusak:true});
+  if (tur !== 'sik') ip(c, [[x-16, ust+boy*0.62],[x+16, ust+boy*0.38]], R, 10);
+  if (tur === 'cubuk') ip(c, [[x-16, ust+boy*0.4],[x+16, ust+boy*0.18]], R, 10);
+  ip(c, [[x-38, ust], [x, ust-18], [x+38, ust], [x, ust+20], [x-38, ust]], R, 11, {yumusak:true, kapali:true});
+}
+function sembol(c, m, p) { c.save(); c.fillStyle = '#fff'; c.strokeStyle = PEMBE; c.lineWidth = 3; c.beginPath(); c.roundRect(p[0]-46, p[1]-34, 92, 68, 16); c.fill(); c.stroke();
+  c.fillStyle = '#7a2e50'; c.font = '800 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, p[0], p[1]+2); c.restore(); }
+function tigAdim(c, o) {                               // ortak tığ sahnesi
+  zemin(c); if (o.sira !== false) onceSira(c, 8, TIG_I, -1);
+  (o.yeni || []).forEach(([i, t]) => yeniIlmek(c, i, t));
+  const uc = o.uc || [SIRA_X(o.ic ?? 4) - 4, SIRA_UST + 4], aci = o.aci ?? -32;
+  const K = kanca(c, uc, aci, o.halka ?? 1, {sar: o.sar, renk: TIG_R});
+  yumak(c, K.halkaM(Math.max(0, (o.halka ?? 1) - 1)), TIG_R);
+  if (o.ok) ok(c, o.ok);
+  if (o.sembol) sembol(c, o.sembol, [930, 60]);
+  if (o.yazi) yazi(c, o.yazi, o.yaziP || [500, 40], 26);
+}
+const TIG = [
+  { k:'zincir', ad:L('Zincir (zn)','Chain (ch)'), alt:L('Her şeyin başlangıcı','Where everything starts'), zorluk:L('Çok kolay','Very easy'), etiket:'○',
+    aciklama:L('Kaydırmalı düğümle başlayıp ipi alıp halkadan çekerek yapılır. Şemalarda ○ ile gösterilir.','Start with a slip knot, then yarn over and pull through the loop. Shown as ○ in charts.'),
+    ipucu:[L('Zincirleri sıkı çekme; ilk sırada içlerine girmek zorlaşır.','Don’t make chains too tight or the first row will be hard to work.'), L('Tığın üzerindeki halka zincir sayısına katılmaz.','The loop on the hook is not counted as a chain.')],
+    adim:[
+      { m:L('Kaydırmalı düğüm yap ve tığa geçir: tığda 1 halka var.','Make a slip knot and put it on the hook: 1 loop on hook.'), c:c => tigAdim(c, {sira:false, uc:[420,280], aci:-20, halka:1, sembol:'○'}) },
+      { m:L('İpi tığın üzerinden arkadan öne sar (ipi al).','Wrap the yarn over the hook from back to front (yarn over).'), c:c => tigAdim(c, {sira:false, uc:[420,280], aci:-20, halka:1, sar:true, sembol:'○'}) },
+      { m:L('Sarılan ipi tığdaki halkanın içinden çek: 1 zincir oldu.','Pull the wrapped yarn through the loop on the hook: 1 chain made.'), c:c => { tigAdim(c, {sira:false, uc:[420,280], aci:-20, halka:1, sembol:'○', ok:[[440,268],[520,240],[560,230]]}); zincirler(c, 1); } },
+      { m:L('Aynı şekilde tekrarla. Zincirler örgü gibi dizilir.','Repeat to make a row of chains.'), c:c => { tigAdim(c, {sira:false, uc:[420,280], aci:-20, halka:1, sembol:'○'}); zincirler(c, 5); } } ] },
+  { k:'sik', ad:L('Sık iğne (sı)','Single crochet (sc)'), alt:L('Amigurumi ilmeği','The amigurumi stitch'), zorluk:L('Kolay','Easy'), etiket:'×',
+    aciklama:L('En kısa ve sık ilmek. Amigurumide neredeyse her şey sık iğneyle örülür. Şemada × ya da + ile gösterilir.','The shortest, densest stitch; almost all amigurumi is worked in sc. Shown as × or + in charts.'),
+    ipucu:[L('Tığı ilmeğin iki halkasının (ön ve arka) altından birden sok.','Insert the hook under both top loops of the stitch.'), L('Her sıranın başında 1 zincir çık; bu zincir ilmek sayılmaz.','Chain 1 at the start of each row; it doesn’t count as a stitch.')],
+    adim:[
+      { m:L('Tığı alttaki sıranın sıradaki ilmeğine, iki halkanın altından sok.','Insert the hook into the next stitch, under both top loops.'), c:c => tigAdim(c, {ic:4, halka:1, sembol:'×', yeni:[[2,'sik'],[3,'sik']], ok:[[SIRA_X(4)+40, SIRA_UST-90],[SIRA_X(4)+10, SIRA_UST-40],[SIRA_X(4), SIRA_UST-8]]}) },
+      { m:L('İpi al ve ilmeğin içinden öne çek: tığda 2 halka.','Yarn over and pull up a loop: 2 loops on hook.'), c:c => tigAdim(c, {ic:4, halka:2, sar:true, sembol:'×', yeni:[[2,'sik'],[3,'sik']], uc:[SIRA_X(4)-4, SIRA_UST-60]}) },
+      { m:L('Yine ipi al ve iki halkanın içinden birden çek: tığda 1 halka.','Yarn over again and pull through both loops: 1 loop left.'), c:c => tigAdim(c, {ic:4, halka:2, sar:true, sembol:'×', yeni:[[2,'sik'],[3,'sik']], uc:[SIRA_X(4)-4, SIRA_UST-110], ok:[[SIRA_X(4)+30, SIRA_UST-130],[SIRA_X(4)+110, SIRA_UST-170],[SIRA_X(4)+180, SIRA_UST-215]]}) },
+      { m:L('Bir sık iğne tamam. Her ilmeğe aynı şekilde devam et.','One sc done. Repeat in each stitch.'), c:c => tigAdim(c, {ic:5, halka:1, sembol:'×', yeni:[[2,'sik'],[3,'sik'],[4,'sik']], uc:[SIRA_X(5)-4, SIRA_UST-120]}) } ] },
+  { k:'yarim', ad:L('Yarım çubuk (yçb)','Half double (hdc)'), alt:L('Sık iğneden biraz uzun','A bit taller than sc'), zorluk:L('Kolay','Easy'), etiket:'T',
+    aciklama:L('Önce ip alınır, sonra üç halkadan birden geçilir. Şemada T ile gösterilir.','Yarn over first, then pull through all three loops at once. Shown as T in charts.'),
+    ipucu:[L('Sıra başında 2 zincir çık.','Chain 2 at the start of a row.'), L('Üç halkadan geçerken tığı hafif aşağı eğ; daha kolay kayar.','Tilt the hook down slightly when pulling through three loops.')],
+    adim:[
+      { m:L('İpi tığa sar (tığda 2 halka), sonra sıradaki ilmeğe sok.','Yarn over (2 loops on hook), then insert into the next stitch.'), c:c => tigAdim(c, {ic:4, halka:2, sembol:'T', yeni:[[3,'yarim']]}) },
+      { m:L('İpi al ve ilmeğin içinden çek: tığda 3 halka.','Yarn over and pull up a loop: 3 loops on hook.'), c:c => tigAdim(c, {ic:4, halka:3, sar:true, sembol:'T', yeni:[[3,'yarim']], uc:[SIRA_X(4)-4, SIRA_UST-70]}) },
+      { m:L('İpi al ve üç halkadan birden geçir: tığda 1 halka.','Yarn over and pull through all 3 loops: 1 loop left.'), c:c => tigAdim(c, {ic:4, halka:3, sar:true, sembol:'T', yeni:[[3,'yarim']], uc:[SIRA_X(4)-4, SIRA_UST-150], ok:[[SIRA_X(4)+30, SIRA_UST-170],[SIRA_X(4)+140, SIRA_UST-220],[SIRA_X(4)+230, SIRA_UST-280]]}) },
+      { m:L('Yarım çubuk tamam: sık iğneden yüksek, çubuktan kısa.','Hdc done: taller than sc, shorter than dc.'), c:c => tigAdim(c, {ic:5, halka:1, sembol:'T', yeni:[[3,'yarim'],[4,'yarim']], uc:[SIRA_X(5)-4, SIRA_UST-170]}) } ] },
+  { k:'cubuk', ad:L('Çubuk (çb)','Double crochet (dc)'), alt:L('Uzun ve gevrek ilmek','Tall and airy'), zorluk:L('Orta','Medium'), etiket:'₸',
+    aciklama:L('Önce ip alınır; sonra halkalar ikişer ikişer kapatılır. Şemada üstü çizgili T (₸) ile gösterilir.','Yarn over first, then close the loops two at a time. Shown as a T with a slash (₸) in charts.'),
+    ipucu:[L('Sıra başında 3 zincir çık; bu zincirler genelde ilk çubuk sayılır.','Chain 3 at the start of a row; it usually counts as the first dc.'), L('"İkişer ikişer" kuralını hatırla: her ip alışta iki halkadan geç.','Remember “two at a time”: each yarn over goes through two loops.')],
+    adim:[
+      { m:L('İpi tığa sar ve sıradaki ilmeğe sok.','Yarn over and insert into the next stitch.'), c:c => tigAdim(c, {ic:4, halka:2, sembol:'₸', yeni:[[3,'cubuk']]}) },
+      { m:L('İpi al ve çek: tığda 3 halka.','Yarn over and pull up a loop: 3 loops on hook.'), c:c => tigAdim(c, {ic:4, halka:3, sar:true, sembol:'₸', yeni:[[3,'cubuk']], uc:[SIRA_X(4)-4, SIRA_UST-80]}) },
+      { m:L('İpi al ve ilk iki halkadan geçir: tığda 2 halka.','Yarn over and pull through the first two loops: 2 loops left.'), c:c => tigAdim(c, {ic:4, halka:3, sar:true, sembol:'₸', yeni:[[3,'cubuk']], uc:[SIRA_X(4)-4, SIRA_UST-150], ok:[[SIRA_X(4)+30, SIRA_UST-170],[SIRA_X(4)+90, SIRA_UST-200],[SIRA_X(4)+150, SIRA_UST-228]]}) },
+      { m:L('Yine ipi al ve kalan iki halkadan geçir: tığda 1 halka.','Yarn over and pull through the last two loops: 1 loop left.'), c:c => tigAdim(c, {ic:4, halka:2, sar:true, sembol:'₸', yeni:[[3,'cubuk']], uc:[SIRA_X(4)-4, SIRA_UST-215], ok:[[SIRA_X(4)+30, SIRA_UST-235],[SIRA_X(4)+90, SIRA_UST-262],[SIRA_X(4)+140, SIRA_UST-285]]}) },
+      { m:L('Çubuk tamam: iki çapraz sargısı olan uzun bir ilmek.','Dc done: a tall stitch with two diagonal wraps.'), c:c => tigAdim(c, {ic:5, halka:1, sembol:'₸', yeni:[[3,'cubuk'],[4,'cubuk']], uc:[SIRA_X(5)-4, SIRA_UST-230]}) } ] },
+  { k:'halka', ad:L('Sihirli halka','Magic ring'), alt:L('Amigurumi başlangıcı','How amigurumi starts'), zorluk:L('Orta','Medium'), etiket:L('SH','MR'),
+    aciklama:L('Ortası delik kalmadan yuvarlak başlamanın yolu. Halkaya ilmekler örülür, sonra kuyruk çekilip kapatılır.','A way to start in the round with no hole: crochet into a loop of yarn, then pull the tail to close it.'),
+    ipucu:[L('Kuyruğu en az 10 cm bırak ki sıkıca çekebilesin.','Leave a tail of at least 10 cm so you can pull it tight.'), L('Halkayı kapatınca ilk ilmeğe kaydırma yaparak turu birleştirebilir ya da spiral devam edebilirsin.','After closing, join with a slip stitch or keep going in a spiral.')],
+    adim:[
+      { m:L('İpi parmaklarının etrafına sarıp çapraz bir halka yap.','Wrap the yarn around your fingers to form a crossed loop.'), c:c => halkaCiz(c, 0) },
+      { m:L('Tığı halkanın içinden geçir, ipi al ve çek; 1 zincir çık.','Insert the hook into the ring, pull up a loop and chain 1.'), c:c => halkaCiz(c, 1) },
+      { m:L('Halkanın içine istenen sayıda sık iğne ör (genelde 6).','Work the required sc into the ring (usually 6).'), c:c => halkaCiz(c, 2) },
+      { m:L('Kuyruğu çekerek halkayı kapat. Ortası delik kalmaz.','Pull the tail to close the ring tightly.'), c:c => halkaCiz(c, 3) } ] },
+  { k:'artazalt', ad:L('Artırma ve azaltma','Increase & decrease'), alt:L('Şekil vermenin yolu','How shapes are made'), zorluk:L('Orta','Medium'), etiket:L('art · az','inc · dec'),
+    aciklama:L('Artırma: aynı ilmeğe 2 sık iğne. Azaltma: iki ilmeği tek ilmekte birleştirmek. Amigurumide bütün şekiller böyle oluşur.','Increase: 2 sc in one stitch. Decrease: join two stitches into one. All amigurumi shapes come from these.'),
+    ipucu:[L('Amigurumide görünmez azaltma kullan: iki ilmeğin yalnızca ön halkalarına girip ikisini birlikte ör.','In amigurumi use the invisible decrease: go through the front loops of two stitches and work them together.'),
+      L('Artırmaları her turda aynı yere yığma; sırayı kaydırırsan şekil altıgen değil yuvarlak olur.','Stagger the increases each round so the piece stays round, not hexagonal.')],
+    adim:[
+      { m:L('Artırma: bir ilmeğe normal sık iğne ör.','Increase: work one sc into a stitch.'), c:c => tigAdim(c, {ic:3, halka:1, sembol:'V', yeni:[[2,'sik'],[3,'sik']], uc:[SIRA_X(3)+40, SIRA_UST-120]}) },
+      { m:L('Aynı ilmeğe ikinci bir sık iğne daha ör: 1 ilmekten 2 ilmek çıktı (V).','Work a second sc into the same stitch: 2 stitches from 1 (V).'), c:c => { tigAdim(c, {ic:3, halka:1, sembol:'V', yeni:[[2,'sik']], uc:[SIRA_X(3)+70, SIRA_UST-120], sira:true}); artir(c, 3); } },
+      { m:L('Azaltma: sıradaki iki ilmeğin ön halkalarına tığı sok (tığda 3 halka).','Decrease: insert the hook through the front loops of the next two stitches (3 loops on hook).'), c:c => tigAdim(c, {ic:5, halka:3, sembol:'Λ', yeni:[[2,'sik']], uc:[SIRA_X(5)+40, SIRA_UST+2], aci:-28}) },
+      { m:L('İpi al, iki halkadan çek; tekrar ipi al ve kalan ikiden geçir: 2 ilmek 1 oldu (Λ).','Yarn over, pull through two loops; yarn over, pull through the last two: 2 stitches became 1 (Λ).'), c:c => { tigAdim(c, {ic:6, halka:1, sembol:'Λ', yeni:[[2,'sik']], uc:[SIRA_X(6)+40, SIRA_UST-130]}); azalt(c, 5); } } ] },
+];
+function zincirler(c, n) { for (let i=0;i<n;i++){ const x = 368 - i*62; ip(c, [[x+30, 280], [x, 262], [x-30, 280], [x, 298], [x+30, 280]], TIG_R, 11, {yumusak:true, kapali:true}); } }
+function artir(c, i) { const x = SIRA_X(i), ust = SIRA_UST-110;
+  [[-34,-8],[34,8]].forEach(([dx, d2]) => { ip(c, [[x+d2-6, SIRA_UST-4],[x+dx*0.6, SIRA_UST-55],[x+dx-6, ust+16]], TIG_R, 11, {yumusak:true}); ip(c, [[x+d2+6, SIRA_UST-4],[x+dx*0.6+10, SIRA_UST-55],[x+dx+6, ust+16]], TIG_R, 11, {yumusak:true});
+    ip(c, [[x+dx-36, ust], [x+dx, ust-18], [x+dx+36, ust], [x+dx, ust+20], [x+dx-36, ust]], TIG_R, 11, {yumusak:true, kapali:true}); }); }
+function azalt(c, i) { const x1 = SIRA_X(i), x2 = SIRA_X(i+1), m = (x1+x2)/2, ust = SIRA_UST-110;
+  ip(c, [[x1, SIRA_UST-4],[m-14, SIRA_UST-60],[m-6, ust+16]], TIG_R, 11, {yumusak:true}); ip(c, [[x2, SIRA_UST-4],[m+14, SIRA_UST-60],[m+6, ust+16]], TIG_R, 11, {yumusak:true});
+  ip(c, [[m-38, ust], [m, ust-18], [m+38, ust], [m, ust+20], [m-38, ust]], TIG_R, 11, {yumusak:true, kapali:true}); }
+function halkaCiz(c, k) {
+  zemin(c); const M = [430, 300], R = k === 3 ? 26 : 110;
+  const daire = []; for (let i=0;i<=40;i++){ const t = i/40*Math.PI*2; daire.push([M[0]+Math.cos(t)*R, M[1]+Math.sin(t)*R]); }
+  ip(c, daire, TIG_R, 11);
+  ip(c, [[M[0]-R*0.7, M[1]+R*0.7], [M[0]-R*1.2, M[1]+R*1.6], [M[0]-R*1.2-60, 540]], TIG_R, 11, {yumusak:true});   // kuyruk
+  if (k === 3) ok(c, [[M[0]-170, 520],[M[0]-210, 560]]);
+  if (k >= 2) { const n = 6; for (let i=0;i<n;i++){ const a = -Math.PI/2 + i*Math.PI*2/n, r0 = R*0.95, r1 = (k === 3 ? 26 : R) + 70;
+      const p0 = [M[0]+Math.cos(a)*r0, M[1]+Math.sin(a)*r0], p1 = [M[0]+Math.cos(a)*r1, M[1]+Math.sin(a)*r1], nx = -Math.sin(a), ny = Math.cos(a);
+      ip(c, [[p0[0]-nx*10, p0[1]-ny*10],[p1[0]-nx*8, p1[1]-ny*8]], TIG_R, 11); ip(c, [[p0[0]+nx*10, p0[1]+ny*10],[p1[0]+nx*8, p1[1]+ny*8]], TIG_R, 11);
+      ip(c, [[p1[0]-nx*34, p1[1]-ny*34],[p1[0]+Math.cos(a)*16, p1[1]+Math.sin(a)*16],[p1[0]+nx*34, p1[1]+ny*34],[p1[0]-Math.cos(a)*14, p1[1]-Math.sin(a)*14],[p1[0]-nx*34, p1[1]-ny*34]], TIG_R, 10, {yumusak:true, kapali:true}); }
+    yazi(c, L('6 sı','6 sc'), [M[0], M[1]], 30); }
+  if (k === 1) { const K = kanca(c, [M[0]+30, M[1]-40], -25, 1, {renk:TIG_R}); yumak(c, K.halkaM(0), TIG_R); ok(c, [[M[0]+40, M[1]-30],[M[0]+90, M[1]-60],[M[0]+140, M[1]-80]]); }
+  else if (k !== 3) yumak(c, [M[0]+R*0.7, M[1]-R*0.7], TIG_R);
+  if (k === 3) yumak(c, [M[0]+R+90, M[1]-40], TIG_R);
+  if (k === 0) { c.save(); c.globalAlpha = 0.55; c.fillStyle = '#f3c7a3'; [[0,-1],[0.9,-0.2]].forEach(([dx,dy]) => { c.beginPath(); c.ellipse(M[0]+dx*R+40, M[1]+dy*R-10, 40, 120, 0.4+dx, 0, Math.PI*2); c.fill(); }); c.restore();
+    yazi(c, L('parmakların', 'your fingers'), [M[0]+170, M[1]-140], 24); }
+}
+
+// ================================================================ ŞİŞ
+const SIS_R = '#e0598b', SIS_Y = 230;
+function sis(c, a, b) {                                 // tahta şiş: a = dip, b = uç
+  const d = uz(a,b), ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, k = [b[0]-ux*40, b[1]-uy*40];
+  c.save(); c.strokeStyle = 'rgba(40,25,20,.22)'; c.lineWidth = 20; c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0]+4, a[1]+8); c.lineTo(k[0]+4, k[1]+8); c.stroke();
+  const g = c.createLinearGradient(a[0]-nx*10, a[1]-ny*10, a[0]+nx*10, a[1]+ny*10); g.addColorStop(0, '#b98552'); g.addColorStop(0.45, '#f0cf9f'); g.addColorStop(1, '#a87240');
+  c.fillStyle = g; c.beginPath(); c.moveTo(a[0]-nx*9, a[1]-ny*9); c.lineTo(k[0]-nx*9, k[1]-ny*9); c.quadraticCurveTo(b[0]-nx*3, b[1]-ny*3, b[0], b[1]); c.quadraticCurveTo(b[0]+nx*3, b[1]+ny*3, k[0]+nx*9, k[1]+ny*9); c.lineTo(a[0]+nx*9, a[1]+ny*9); c.closePath(); c.fill();
+  c.fillStyle = '#e0598b'; c.beginPath(); c.arc(a[0], a[1], 15, 0, Math.PI*2); c.fill(); c.restore();
+}
+function sisHalka(c, x, y, R = SIS_R, on = true) {      // şişe asılı ilmek (arka yarı + ön yarı ayrı çizilir)
+  const arka = [[x-20, y+44], [x-24, y], [x, y-16], [x+24, y], [x+20, y+44]];
+  if (!on) { ip(c, arka, R, 12, {yumusak:true}); return; }
+  ip(c, [[x-20, y+44], [x-22, y+12], [x-16, y+20]], R, 12, {yumusak:true}); ip(c, [[x+20, y+44], [x+22, y+12], [x+16, y+20]], R, 12, {yumusak:true});
+}
+function kumasV(c, x, y, R = SIS_R) { ip(c, [[x-24, y-26],[x-10, y+4],[x, y+20]], R, 13, {yumusak:true}); ip(c, [[x+24, y-26],[x+10, y+4],[x, y+20]], R, 13, {yumusak:true}); }
+function kumasBoncuk(c, x, y, R = SIS_R) { ip(c, [[x-30, y+8],[x-14, y-12],[x+14, y-12],[x+30, y+8]], R, 13, {yumusak:true}); }
+function kumas(c, xs, sira = 3, tip = 'duz') {
+  for (let r=0;r<sira;r++) xs.forEach((x, i) => { const y = SIS_Y + 90 + r*52;
+    const t = typeof tip === 'function' ? tip(i, r) : tip; t === 'duz' ? kumasV(c, x, y) : kumasBoncuk(c, x, y); });
+}
+const SOL = [110, 170, 230, 290, 350, 410], SAG = [630, 690, 750];
+function sisSahne(c, o) {
+  zemin(c);
+  const solX = SOL.slice(0, o.solSay ?? 6), sagX = SAG.slice(0, o.sagSay ?? 2);
+  kumas(c, SOL, 3, o.kumas || 'duz'); kumas(c, SAG.slice(0, 3), 3, o.kumas || 'duz');
+  // ilmeklerin şişin arkasında kalan yarısı
+  solX.forEach(x => sisHalka(c, x, SIS_Y, SIS_R, false)); sagX.forEach(x => sisHalka(c, x, SIS_Y, SIS_R, false));
+  if (o.sagOnde === false) sis(c, [970, 300], o.sagUc || [580, SIS_Y]);                 // sağ şiş sol şişin arkasında (düz ilmek)
+  sis(c, [20, SIS_Y+10], [520, SIS_Y-4]);
+  solX.forEach(x => sisHalka(c, x, SIS_Y)); sagX.forEach(x => sisHalka(c, x, SIS_Y));
+  if (o.sagOnde !== false) sis(c, [970, 300], o.sagUc || [580, SIS_Y]);
+  if (o.ip) ip(c, o.ip, SIS_R, 12, {yumusak:true});
+  if (o.ok) ok(c, o.ok);
+  if (o.yazi) yazi(c, o.yazi, o.yaziP || [500, 50], 26);
+  if (o.sonuc) { c.save(); c.fillStyle = 'rgba(255,255,255,.92)'; c.strokeStyle = PEMBE; c.lineWidth = 3; c.beginPath(); c.roundRect(800, 30, 170, 150, 18); c.fill(); c.stroke(); c.restore();
+    o.sonuc === 'duz' ? kumasV(c, 885, 100) : kumasBoncuk(c, 885, 108); yazi(c, o.sonuc === 'duz' ? L('düz = V', 'knit = V') : L('ters = boncuk', 'purl = bump'), [885, 160], 20); }
+}
+const SIS = [
+  { k:'baslat', ad:L('İlmek başlatma','Casting on'), alt:L('Şişe ilk ilmekler','First stitches on the needle'), zorluk:L('Kolay','Easy'), etiket:L('Başlangıç','Start'),
+    aciklama:L('Başparmak yöntemiyle şişe ilmek dizmek; en kolay başlangıç.','The thumb (backward loop) cast-on: the easiest way to put stitches on a needle.'),
+    ipucu:[L('İlmekleri şişe çok sıkı dizme; ilk sırada örmek zorlaşır.','Don’t cast on too tightly or the first row will be hard to knit.'), L('Daha sağlam bir kenar için ileride "uzun kuyruklu" başlangıcı öğrenebilirsin.','Later, try the long-tail cast-on for a firmer edge.')],
+    adim:[
+      { m:L('Kaydırmalı düğüm yapıp şişe geçir: 1 ilmek.','Make a slip knot and put it on the needle: 1 stitch.'), c:c => { zemin(c); sisHalka(c, 420, SIS_Y, SIS_R, false); sis(c, [20, SIS_Y+10], [560, SIS_Y-4]); sisHalka(c, 420, SIS_Y); ip(c, [[420, SIS_Y+44],[470, SIS_Y+140],[640, SIS_Y+160],[760, SIS_Y+120]], SIS_R, 12, {yumusak:true}); } },
+      { m:L('İpi başparmağının etrafından dolayıp bir halka yap.','Loop the yarn around your thumb.'), c:c => { zemin(c); sisHalka(c, 420, SIS_Y, SIS_R, false); sis(c, [20, SIS_Y+10], [560, SIS_Y-4]); sisHalka(c, 420, SIS_Y);
+          c.save(); c.globalAlpha = 0.55; c.fillStyle = '#f3c7a3'; c.beginPath(); c.ellipse(660, 360, 46, 110, -0.5, 0, Math.PI*2); c.fill(); c.restore();
+          ip(c, [[420, SIS_Y+44],[520, SIS_Y+150],[620, 300],[700, 330],[650, 420],[580, 380],[700, 470],[860, 520]], SIS_R, 12, {yumusak:true}); yazi(c, L('başparmak', 'thumb'), [760, 330], 22); } },
+      { m:L('Şişin ucunu başparmaktaki halkanın altından sok, parmağını çek ve ipi hafifçe ger.','Slide the needle tip under the thumb loop, drop it off your thumb and snug it.'), c:c => { zemin(c); [420, 480].forEach(x => sisHalka(c, x, SIS_Y, SIS_R, false)); sis(c, [20, SIS_Y+10], [580, SIS_Y-4]); [420, 480].forEach(x => sisHalka(c, x, SIS_Y));
+          ip(c, [[480, SIS_Y+44],[540, SIS_Y+140],[700, SIS_Y+170],[820, SIS_Y+140]], SIS_R, 12, {yumusak:true}); ok(c, [[620, 380],[560, 320],[500, 280]]); } },
+      { m:L('İstediğin ilmek sayısına ulaşana kadar tekrarla.','Repeat until you have the stitches you need.'), c:c => { zemin(c); const xs = [180, 240, 300, 360, 420, 480]; xs.forEach(x => sisHalka(c, x, SIS_Y, SIS_R, false)); sis(c, [20, SIS_Y+10], [580, SIS_Y-4]); xs.forEach(x => sisHalka(c, x, SIS_Y));
+          ip(c, [[480, SIS_Y+44],[540, SIS_Y+140],[700, SIS_Y+170],[820, SIS_Y+140]], SIS_R, 12, {yumusak:true}); yazi(c, L('6 ilmek', '6 stitches'), [330, SIS_Y+110], 26); } } ] },
+  { k:'duz', ad:L('Düz ilmek','Knit stitch'), alt:L('Önde V görünür','Shows a V on the front'), zorluk:L('Kolay','Easy'), etiket:L('d · k','k'),
+    aciklama:L('İp arkadayken sağ şiş ilmeğe önden arkaya girer. Ön yüzde düzgün bir V oluşur; Loopify fotoğraflarda bu V’leri arar.','With the yarn at the back, the right needle enters the stitch front to back. It makes a smooth V on the front — the V that Loopify looks for in photos.'),
+    ipucu:[L('İpi her zaman işin arkasında tut.','Always keep the yarn at the back of the work.'), L('Her sırayı hep düz örersen "haraşo" (iki yüzü de boncuklu) olur.','Knitting every row gives garter stitch (bumpy on both sides).')],
+    adim:[
+      { m:L('İp arkada. Sağ şişin ucunu sol şişteki ilk ilmeğe önden arkaya sok; şişler çapraz olur.','Yarn at the back. Insert the right needle into the first stitch from front to back, crossing behind the left needle.'), c:c => sisSahne(c, {sagOnde:false, sagUc:[388, SIS_Y-30], ok:[[600,170],[500,150],[420,190]], sonuc:'duz'}) },
+      { m:L('İpi sağ şişin etrafına alttan üste, saat yönünün tersine sar.','Wrap the yarn around the right needle counter-clockwise, from below to above.'), c:c => sisSahne(c, {sagOnde:false, sagUc:[388, SIS_Y-30], ip:[[640, SIS_Y+44],[520, 330],[430, 260],[410, 200],[440, 170],[470, 205]], sonuc:'duz'}) },
+      { m:L('Sağ şişin ucuyla bu ipi ilmeğin içinden öne doğru çek.','Pull the wrapped yarn through the stitch towards you with the right needle tip.'), c:c => sisSahne(c, {sagOnde:false, sagUc:[470, SIS_Y-10], ok:[[400,180],[440,150],[500,170]], ip:[[640, SIS_Y+44],[560, 320],[490, 280],[480, SIS_Y+10]], sonuc:'duz'}) },
+      { m:L('Eski ilmeği sol şişten kaydırıp düşür. Yeni ilmek sağ şişte; ön yüzde bir V oluştu.','Slide the old stitch off the left needle. The new stitch is on the right needle; a V appears on the front.'), c:c => { sisSahne(c, {solSay:5, sagSay:3, sonuc:'duz'}); kumasV(c, 630, SIS_Y+44+2); } } ] },
+  { k:'ters', ad:L('Ters ilmek','Purl stitch'), alt:L('Önde boncuk görünür','Shows a bump on the front'), zorluk:L('Kolay','Easy'), etiket:L('t · p','p'),
+    aciklama:L('İp öndeyken sağ şiş ilmeğe arkadan öne, sol şişin önünden girer. Ön yüzde küçük yatay bir boncuk oluşur.','With the yarn in front, the right needle enters the stitch from back to front, in front of the left needle. It leaves a small horizontal bump on the front.'),
+    ipucu:[L('Ters ilmekten önce ipi iki şişin arasından öne al; unutursan fazladan ilmek oluşur.','Bring the yarn to the front between the needles before purling, or you’ll add an extra stitch.'), L('Bir sıra düz, bir sıra ters örersen "düz örgü" (önde V, arkada boncuk) olur.','Alternating knit and purl rows gives stockinette (Vs in front, bumps at the back).')],
+    adim:[
+      { m:L('İpi öne al. Sağ şişin ucunu ilk ilmeğe arkadan öne, sol şişin önünden sok.','Bring the yarn to the front. Insert the right needle from back to front, in front of the left needle.'), c:c => sisSahne(c, {sagOnde:true, kumas:'ters', sagUc:[388, SIS_Y+20], ip:[[630, SIS_Y+44],[560, SIS_Y+120],[480, SIS_Y+150]], ok:[[600,170],[500,170],[430,215]], sonuc:'ters'}) },
+      { m:L('İpi sağ şişin etrafına önden, saat yönünün tersine sar.','Wrap the yarn counter-clockwise around the right needle from the front.'), c:c => sisSahne(c, {sagOnde:true, kumas:'ters', sagUc:[388, SIS_Y+20], ip:[[630, SIS_Y+44],[540, SIS_Y+100],[440, SIS_Y+90],[400, SIS_Y+40],[420, SIS_Y-10],[460, SIS_Y+10]], sonuc:'ters'}) },
+      { m:L('Sağ şişin ucuyla ipi ilmeğin içinden arkaya doğru it ve çek.','Push the wrapped yarn back through the stitch with the right needle tip.'), c:c => sisSahne(c, {sagOnde:true, kumas:'ters', sagUc:[470, SIS_Y+10], ip:[[630, SIS_Y+44],[560, SIS_Y+90],[490, SIS_Y+60]], ok:[[420,260],[450,300],[500,290]], sonuc:'ters'}) },
+      { m:L('Eski ilmeği sol şişten düşür. Ön yüzde yatay bir boncuk oluştu.','Slide the old stitch off. A horizontal bump appears on the front.'), c:c => { sisSahne(c, {solSay:5, sagSay:3, kumas:'ters', sonuc:'ters'}); kumasBoncuk(c, 630, SIS_Y+60); } } ] },
+  { k:'haraso', ad:L('Haraşo örgü','Garter stitch'), alt:L('Her sıra düz','Knit every row'), zorluk:L('Çok kolay','Very easy'), etiket:L('Doku','Texture'),
+    aciklama:L('Her sıra düz örülür. Ön yüz sıraları V, arka yüz sıraları önden boncuk gibi görünür; iki sırada bir tırtıl oluşur.','Knit every row. Right-side rows show Vs and wrong-side rows show as bumps from the front, making a ridge every two rows.'),
+    ipucu:[L('İki yüzü de aynı görünür ve kenarları kıvrılmaz.','Both sides look the same and the edges don’t curl.'), L('Tırtılları sayarak sıra sayısını kolayca bulursun: 1 tırtıl = 2 sıra.','Count ridges to count rows: 1 ridge = 2 rows.'), L('Atkı, battaniye ve kenar şeritleri için idealdir.','Great for scarves, blankets and borders.')],
+    adim:[
+      { m:L('1. sıra (ön yüz): bütün ilmekleri düz ör.','Row 1 (RS): knit all stitches.'), c:c => siraDoku(c, (i,r) => r%2 ? 't' : 'd', 1, 8, L('Haraşo','Garter')) },
+      { m:L('İşi çevir. 2. sıra (arka yüz): yine hepsini düz ör. Ön yüzden bakınca bu sıra boncuk gibi görünür.','Turn. Row 2 (WS): knit all again. From the front this row looks like bumps.'), c:c => siraDoku(c, (i,r) => r%2 ? 't' : 'd', 2, 8, L('Haraşo','Garter')) },
+      { m:L('Her sırayı düz örmeye devam et. Her iki sıra önde bir tırtıl oluşturur.','Keep knitting every row; every two rows form a ridge.'), c:c => siraDoku(c, (i,r) => r%2 ? 't' : 'd', 6, 8, L('Haraşo','Garter')) },
+      { m:L('Sonuç: iki yüzü aynı, yumuşak ve kıvrılmayan bir örgü.','Result: a soft, reversible fabric that lies flat.'), c:c => siraDoku(c, (i,r) => r%2 ? 't' : 'd', 8, 8, L('Haraşo','Garter')) } ] },
+  { k:'lastik', ad:L('Lastik örgü','Rib stitch'), alt:L('1 düz 1 ters, 2 düz 2 ters','k1 p1 · k2 p2'), zorluk:L('Kolay','Easy'), etiket:L('Doku','Texture'),
+    aciklama:L('Düz ve tersler aynı sütunlarda üst üste gelir. Esner ve geri toplanır; yaka, bilek ve bere kenarlarında kullanılır.','Knits and purls stack in columns. It stretches and springs back — used for cuffs, collars and hat brims.'),
+    ipucu:[L('Düzden terse geçerken ipi iki şişin arasından öne, tersten düze geçerken arkaya al.','Bring the yarn forward between the needles before a purl and back before a knit.'), L('İlmek sayısı desenin katı olmalı: 1×1 için çift, 2×2 için 4’ün katı.','Cast on a multiple of the repeat: even for 1×1, a multiple of 4 for 2×2.')],
+    adim:[
+      { m:L('Çift sayıda ilmek başlat. 1. sıra: *1 düz, 1 ters* diye sıranın sonuna kadar ör.','Cast on an even number. Row 1: *k1, p1* to the end.'), c:c => siraDoku(c, (i,r) => i%2 ? 't' : 'd', 1, 8, L('Lastik 1×1','1×1 rib')) },
+      { m:L('2. sıra: ilmekleri göründükleri gibi ör: V görünene düz, boncuk görünene ters.','Row 2: work the stitches as they appear: knit the Vs, purl the bumps.'), c:c => siraDoku(c, (i,r) => i%2 ? 't' : 'd', 2, 8, L('Lastik 1×1','1×1 rib')) },
+      { m:L('Bu iki sırayı tekrarla: düzler ve tersler dikey sütunlar oluşturur.','Repeat these two rows; knits and purls form vertical columns.'), c:c => siraDoku(c, (i,r) => i%2 ? 't' : 'd', 8, 8, L('Lastik 1×1','1×1 rib')) },
+      { m:L('2×2 lastik: *2 düz, 2 ters* ile daha belirgin ve daha esnek sütunlar elde edilir.','2×2 rib: *k2, p2* gives bolder, stretchier columns.'), c:c => siraDoku(c, (i,r) => Math.floor(i/2)%2 ? 't' : 'd', 8, 8, L('Lastik 2×2','2×2 rib')) } ] },
+  { k:'pirinc', ad:L('Pirinç örgü','Seed stitch'), alt:L('Dama gibi küçük noktalar','Tiny checkerboard dots'), zorluk:L('Kolay','Easy'), etiket:L('Doku','Texture'),
+    aciklama:L('Düz ve tersler her sırada kayar; önde küçük pirinç taneleri gibi dağınık boncuklar oluşur.','Knits and purls shift every row, scattering little bumps like grains of rice.'),
+    ipucu:[L('Lastiğin tersine: ilmekleri göründüklerinin TERSİ olarak ör (V görünene ters, boncuk görünene düz).','Unlike rib, work stitches OPPOSITE to how they appear: purl the Vs, knit the bumps.'), L('Kıvrılmaz ve iki yüzü aynıdır; yaka ve kenarlar için çok güzeldir.','It lies flat and is reversible — lovely for borders.')],
+    adim:[
+      { m:L('Tek sayıda ilmek başlat. 1. sıra: *1 düz, 1 ters*, son ilmek 1 düz.','Cast on an odd number. Row 1: *k1, p1*, end k1.'), c:c => siraDoku(c, (i,r) => (i+r)%2 ? 't' : 'd', 1, 8, L('Pirinç örgü','Seed stitch')) },
+      { m:L('2. sıra: V görünen ilmeği ters, boncuk görüneni düz ör. Desen bir ilmek kayar.','Row 2: purl the Vs and knit the bumps; the pattern shifts by one stitch.'), c:c => siraDoku(c, (i,r) => (i+r)%2 ? 't' : 'd', 2, 8, L('Pirinç örgü','Seed stitch')) },
+      { m:L('Tek ilmek sayısında her sıra aynı şekilde (*1 d, 1 t*, 1 d) örülür; kayma kendiliğinden olur.','With an odd count every row is the same (*k1, p1*, k1) and the shift happens by itself.'), c:c => siraDoku(c, (i,r) => (i+r)%2 ? 't' : 'd', 5, 8, L('Pirinç örgü','Seed stitch')) },
+      { m:L('Sonuç: dama gibi dağılmış V ve boncuklar.','Result: Vs and bumps in a checkerboard.'), c:c => siraDoku(c, (i,r) => (i+r)%2 ? 't' : 'd', 8, 8, L('Pirinç örgü','Seed stitch')) } ] },
+  { k:'sepet', ad:L('Sepet örgü','Basket weave'), alt:L('Düz ve ters kareler','Blocks of knit & purl'), zorluk:L('Orta','Medium'), etiket:L('Doku','Texture'),
+    aciklama:L('Düz ve ters ilmekler kareler hâlinde dama gibi dizilir; hasır sepet görünümü verir.','Blocks of knit and purl alternate like a checkerboard, looking like a woven basket.'),
+    ipucu:[L('İlmek sayısı 8’in katı olsun (4 düz + 4 ters), kenarlara istersen 2–3 ilmek haraşo ekle.','Use a multiple of 8 (4 knit + 4 purl); add 2–3 garter edge stitches if you like.'), L('Arka yüz sıralarında ilmekleri göründükleri gibi ör; kareler kendiliğinden oluşur.','On wrong-side rows, work stitches as they appear and the blocks form naturally.'), L('Kare boyunu değiştirebilirsin: 3×3, 5×5 de olur; yeter ki sıra ve ilmek sayısı eşit olsun.','Change the block size (3×3, 5×5…) as long as rows match stitches.')],
+    adim:[
+      { m:L('1. sıra (ön yüz): *4 düz, 4 ters* diye sıranın sonuna kadar ör.','Row 1 (RS): *k4, p4* to the end.'), c:c => siraDoku(c, sepetF, 1, 12, L('Sepet örgü','Basket weave')) },
+      { m:L('2.–4. sıra: ilmekleri göründükleri gibi ör. İlk kare sırası tamamlanır.','Rows 2–4: work stitches as they appear. The first band of blocks is done.'), c:c => siraDoku(c, sepetF, 4, 12, L('Sepet örgü','Basket weave')) },
+      { m:L('5.–8. sıra: kareleri kaydır: *4 ters, 4 düz*. Arka yüzde yine göründüğü gibi ör.','Rows 5–8: swap the blocks: *p4, k4*, again working wrong-side rows as they appear.'), c:c => siraDoku(c, sepetF, 8, 12, L('Sepet örgü','Basket weave')) },
+      { m:L('Bu 8 sırayı tekrarla: düz ve ters kareler sepet gibi dizilir.','Repeat these 8 rows for the basket-weave checkerboard.'), c:c => siraDoku(c, sepetF, 12, 12, L('Sepet örgü','Basket weave')) } ] },
+  { k:'kapat', ad:L('İlmek kapatma','Binding off'), alt:L('İşi bitirmek','Finishing the piece'), zorluk:L('Kolay','Easy'), etiket:L('Bitiş','Finish'),
+    aciklama:L('İki ilmek örülür, ilki ikincinin üzerinden atlatılır. Böylece ilmekler tek tek şişten çıkar ve çözülmez.','Knit two stitches, then lift the first over the second; stitches come off one by one without unravelling.'),
+    ipucu:[L('Kapatmayı sıkı yapma; kenar esnemezse daha kalın bir şişle kapat.','Bind off loosely; if the edge won’t stretch, use a bigger needle.'), L('Son ilmekte ipi kesip halkadan geçirerek sıkıca çek.','On the last stitch, cut the yarn and pull it through the loop.')],
+    adim:[
+      { m:L('İki ilmeği normal şekilde ör: sağ şişte 2 ilmek.','Knit two stitches: 2 stitches on the right needle.'), c:c => sisSahne(c, {solSay:4, sagSay:2}) },
+      { m:L('Sol şişin ucuyla sağdaki ilk (alttaki) ilmeği tut ve ikincinin üzerinden atlat.','With the left needle, lift the first stitch over the second.'), c:c => sisSahne(c, {solSay:4, sagSay:2, ok:[[630, SIS_Y-30],[680, SIS_Y-90],[740, SIS_Y-40]]}) },
+      { m:L('Sağ şişte 1 ilmek kaldı. Bir ilmek daha ör ve aynı şekilde atlat.','One stitch is left on the right needle. Knit one more and lift over again.'), c:c => { sisSahne(c, {solSay:3, sagSay:1}); ip(c, [[600, SIS_Y+44],[630, SIS_Y+70],[690, SIS_Y+70],[720, SIS_Y+44]], SIS_R, 12, {yumusak:true}); } },
+      { m:L('Sona kadar tekrarla, son ilmekte ipi kesip halkadan geçirerek sık.','Repeat to the end; cut the yarn and pull it through the last loop.'), c:c => { zemin(c); kumas(c, [...SOL, ...SAG.slice(0,2)].map(x => x+20), 3); ip(c, [[100, SIS_Y+44],[300, SIS_Y+30],[500, SIS_Y+44],[700, SIS_Y+30],[790, SIS_Y+44]], SIS_R, 14, {yumusak:true}); ip(c, [[790, SIS_Y+44],[840, SIS_Y],[900, SIS_Y-50]], SIS_R, 12, {yumusak:true}); yazi(c, L('kapalı kenar', 'bound-off edge'), [460, SIS_Y-20], 26); } } ] },
+];
+const MOR_D = '#a36bbd', PEMBE_T = '#ec6f98';
+const sepetF = (i, r) => ((Math.floor(i/4) + Math.floor(r/4)) % 2) ? 't' : 'd';
+function siraDoku(c, f, goster, toplam, ad) {         // örgüyü alttan üste sıra sıra büyüt; son örülen sıra vurgulu
+  zemin(c); const S = 12, dy = Math.min(56, 430/toplam), x0 = 200, dx = 56, yAlt = 500, olc = dy/56;
+  for (let r=0; r<goster; r++) { const y = yAlt - r*dy;
+    if (r === goster-1) { c.save(); c.fillStyle = 'rgba(224,89,139,.13)'; c.beginPath(); c.roundRect(x0-44, y-dy*0.62, S*dx+34, dy*1.05, 12); c.fill(); c.restore(); }
+    for (let i=0;i<S;i++){ const x = x0 + i*dx; c.save(); c.translate(x, y); c.scale(0.9, olc*0.95);
+      f(i, r) === 'd' ? kumasV(c, 0, 0, MOR_D) : kumasBoncuk(c, 0, 4, PEMBE_T); c.restore(); }
+    yazi(c, `${r+1}`, [x0-80, y], 20, r === goster-1 ? PEMBE : '#a07a8c'); }
+  for (let r=goster; r<toplam; r++) { const y = yAlt - r*dy; c.save(); c.strokeStyle = 'rgba(122,46,80,.12)'; c.setLineDash([6,8]); c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x0-30, y); c.lineTo(x0 + (S-1)*dx + 30, y); c.stroke(); c.restore(); }
+  yazi(c, ad, [x0 + (S-1)*dx/2, 30], 28);
+  c.save(); c.fillStyle = 'rgba(255,255,255,.92)'; c.strokeStyle = PEMBE; c.lineWidth = 3; c.beginPath(); c.roundRect(880, 150, 100, 170, 16); c.fill(); c.stroke(); c.restore();
+  kumasV(c, 930, 200, MOR_D); yazi(c, L('düz','knit'), [930, 236], 18); kumasBoncuk(c, 930, 272, PEMBE_T); yazi(c, L('ters','purl'), [930, 304], 18);
+  yazi(c, L('sıra','row'), [x0-80, yAlt+42], 16, '#a07a8c');
+}
+function doku(c, f, ad) { zemin(c); const xs = Array.from({length:12}, (_, i) => 150 + i*64);
+  for (let r=0;r<7;r++) xs.forEach((x, i) => { const y = 110 + r*56; f(i, r) === 'duz' ? kumasV(c, x, y) : kumasBoncuk(c, x, y); }); yazi(c, ad, [500, 40], 30); }
+
+// ================================================================ arayüz
+const MODLAR = {
+  kanavice: { baslik:L('Kanaviçe teknikleri','Cross-stitch techniques'), liste:KANAVICE, lejant:true },
+  tig: { baslik:L('Tığ ilmekleri','Crochet stitches'), liste:TIG, lejant:false },
+  sis: { baslik:L('Şiş teknikleri','Knitting techniques'), liste:SIS, lejant:false },
+};
+const MOD = MODLAR[AYAR.mod] || MODLAR.tig;
+document.getElementById('kok').innerHTML = `<div class="kap">
+  <div class="kart liste"><b>${MOD.baslik}</b>${MOD.liste.map(t => `<button class="teknik" data-k="${t.k}"><canvas></canvas><span>${t.ad}<small>${t.alt}</small></span></button>`).join('')}
+    <div class="lejant">${MOD.lejant ? `<span><i class="c"></i>${L('Çık: iğne arkadan öne', 'Up: needle comes to the front')}</span><span><i class="g"></i>${L('Gir: iğne önden arkaya', 'Down: needle goes to the back')}</span>` : ''}
+      <span><i class="o"></i>${L('Ok: hareketin yönü', 'Arrow: direction of movement')}</span></div></div>
+  <div class="kart ana">
+    <div class="bas"><div><h2 id="ad"></h2><p id="acik"></p></div><div class="etiketler" id="etiket"></div></div>
+    <div class="sahne"><canvas id="tuval"></canvas></div>
+    <div class="adim"><span class="no" id="no"></span><p id="metin"></p></div>
+    <div class="kontrol"><button id="onceki">◀ ${L('Önceki', 'Back')}</button><div class="noktalar" id="noktalar"></div>
+      <button id="oynat">⏵ ${L('Oynat', 'Play')}</button><button id="sonraki" class="aktif">${L('Sonraki', 'Next')} ▶</button></div>
+    <div class="alt"><div><h3>${L('İpuçları', 'Tips')}</h3><ul id="ipucu"></ul></div><div><h3>${L('Bu teknikte', 'In this technique')}</h3><ul id="ozet"></ul></div></div>
+  </div></div>`;
+const $ = id => document.getElementById(id);
+let T = MOD.liste[0], k = 0, zaman = null;
+function sahneyeCiz(cv, t, adim) { const c = cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.scale(cv.width/1000, cv.width/1000); t.adim[adim].c(c); }
+function goster() { const tv = $('tuval'), dpr = window.devicePixelRatio || 1, w = Math.round((tv.getBoundingClientRect().width || 760) * dpr);
+  tv.width = w; tv.height = Math.round(w*0.56); sahneyeCiz(tv, T, k);
+  $('no').textContent = `${k+1}/${T.adim.length}`; $('metin').textContent = T.adim[k].m;
+  $('noktalar').innerHTML = T.adim.map((_, i) => `<i class="${i === k ? 'su' : i < k ? 'gecti' : ''}" data-i="${i}"></i>`).join('');
+  $('noktalar').querySelectorAll('i').forEach(n => n.onclick = () => { dur(); k = +n.dataset.i; goster(); });
+  $('onceki').disabled = k === 0; $('sonraki').textContent = k === T.adim.length-1 ? '↺ ' + L('Baştan', 'Restart') : L('Sonraki', 'Next') + ' ▶'; }
+function sec(key) { dur(); T = MOD.liste.find(t => t.k === key); k = 0;
+  document.querySelectorAll('.teknik').forEach(b => b.classList.toggle('aktif', b.dataset.k === key));
+  $('ad').textContent = T.ad; $('acik').textContent = T.aciklama;
+  $('etiket').innerHTML = `<span class="etiket">${T.zorluk}</span><span class="etiket p">${T.etiket}</span>`;
+  $('ipucu').innerHTML = T.ipucu.map(m => `<li>${m}</li>`).join('');
+  $('ozet').innerHTML = T.adim.map((a, i) => `<li><b>${i+1}.</b> ${a.m}</li>`).join('');
+  goster(); }
+function dur() { clearInterval(zaman); zaman = null; $('oynat').textContent = '⏵ ' + L('Oynat', 'Play'); }
+$('onceki').onclick = () => { dur(); if (k > 0) { k--; goster(); } };
+$('sonraki').onclick = () => { dur(); k = (k + 1) % T.adim.length; goster(); };
+$('oynat').onclick = () => { if (zaman) return dur(); $('oynat').textContent = '⏸ ' + L('Durdur', 'Pause'); if (k === T.adim.length-1) { k = 0; goster(); }
+  zaman = setInterval(() => { if (k >= T.adim.length-1) return dur(); k++; goster(); }, 2400); };
+document.querySelectorAll('.teknik').forEach(b => { b.onclick = () => sec(b.dataset.k);
+  const cv = b.querySelector('canvas'), t = MOD.liste.find(x => x.k === b.dataset.k); cv.width = 116; cv.height = 68;
+  const c = cv.getContext('2d'); c.scale(116/1000, 68/560); t.adim[t.adim.length-1].c(c); });
+window.addEventListener('resize', goster);
+sec(MOD.liste[0].k);
+</script>
+</body>
+</html>

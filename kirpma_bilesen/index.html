@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden}
+body{font-family:'Nunito',sans-serif;color:#3d3160;background:transparent}
+.hint{font-size:.84rem;opacity:.75;font-weight:600;margin:0 2px 8px}
+.stage{border-radius:18px 18px 0 0;background:#2b2540;display:flex;justify-content:center;padding:10px;user-select:none}
+canvas#cv{display:block;touch-action:none;border-radius:8px;cursor:crosshair}
+.panel{background:#201c2e;border-radius:0 0 18px 18px;padding:10px 18px 12px;color:#fff}
+.deg{text-align:center;font-weight:800;font-size:.95rem;height:22px}
+canvas#ruler{display:block;width:100%;height:34px;cursor:ew-resize;touch-action:none}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.grp{display:flex;gap:6px;min-width:130px}
+.grp.r{justify-content:flex-end}
+.ib{width:38px;height:38px;border:none;border-radius:12px;background:transparent;color:#e9e2ff;cursor:pointer;display:grid;place-items:center}
+.ib:hover{background:rgba(255,255,255,.12)}.ib.on{background:#9b7ede}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.free{border:none;background:transparent;color:#fff;font:700 .95rem 'Nunito',sans-serif;display:flex;gap:8px;align-items:center;cursor:pointer;padding:8px 12px;border-radius:12px}
+.free:hover{background:rgba(255,255,255,.12)}
+.free svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div id="root">
+<p class="hint">Köşelerdeki daireleri örgünün kenarlarına sürükle. Alttaki cetvelle fotoğrafı hafifçe eğ/düzelt, butonlarla çevir veya aynala.</p>
+<div class="stage"><canvas id="cv"></canvas></div>
+<div class="panel">
+  <div class="deg" id="deg">0 °</div>
+  <canvas id="ruler"></canvas>
+  <div class="row">
+    <div class="grp">
+      <button class="ib" id="rl" title="90° sola çevir"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="ib" id="rr" title="90° sağa çevir"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+    </div>
+    <button class="free" id="rs" title="Köşeleri sıfırla"><svg viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Serbest</button>
+    <div class="grp r">
+      <button class="ib" id="fh" title="Yatay aynala"><svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg></button>
+      <button class="ib" id="fv" title="Dikey aynala"><svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4"/><path d="M16 4v15M12 15l4 4 4-4"/></svg></button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+const cv=document.getElementById("cv"),g=cv.getContext("2d"),rv=document.getElementById("ruler"),rg=rv.getContext("2d");
+let img=null,src=null,anahtar=null,P=[],sc=1,W=0,H=0,drag=-1,sonH=0;
+let rot=0,fx=false,fy=false,ang=0;
+const post=o=>window.parent.postMessage(Object.assign({isStreamlitMessage:true},o),"*");
+function height(){const h=Math.ceil(document.getElementById("root").getBoundingClientRect().height)+8;if(Math.abs(h-sonH)>2){sonH=h;post({type:"streamlit:setFrameHeight",height:h});}}
+function send(){post({type:"streamlit:setComponentValue",value:{c:P.map(p=>[p[0],p[1]]),tf:{rot:rot,fx:fx,fy:fy,ang:ang}},dataType:"json"});}
+function reset(){P=[[.03,.03],[.97,.03],[.97,.97],[.03,.97]];}
+// ---- dönüşüm: önce aynala, sonra 90° çevir, sonra ince açı (Python tarafı birebir aynısını yapar) ----
+function build(){
+  const nw=img.naturalWidth,nh=img.naturalHeight,odd=rot%2===1,w1=odd?nh:nw,h1=odd?nw:nh;
+  const c1=document.createElement("canvas");c1.width=w1;c1.height=h1;const a=c1.getContext("2d");
+  a.translate(w1/2,h1/2);a.rotate(rot*Math.PI/2);a.scale(fx?-1:1,fy?-1:1);a.drawImage(img,-nw/2,-nh/2);
+  if(Math.abs(ang)<0.05){src=c1;return;}
+  const t=ang*Math.PI/180,w2=Math.round(Math.abs(w1*Math.cos(t))+Math.abs(h1*Math.sin(t))),h2=Math.round(Math.abs(w1*Math.sin(t))+Math.abs(h1*Math.cos(t)));
+  const c2=document.createElement("canvas");c2.width=w2;c2.height=h2;const b=c2.getContext("2d");b.fillStyle="rgb(128,128,128)";b.fillRect(0,0,w2,h2);
+  b.translate(w2/2,h2/2);b.rotate(t);b.drawImage(c1,-w1/2,-h1/2);src=c2;
+}
+function layout(){const maxW=Math.max(280,window.innerWidth-60),maxH=600;sc=Math.min(maxW/src.width,maxH/src.height,1.6);
+  W=Math.round(src.width*sc);H=Math.round(src.height*sc);cv.width=W;cv.height=H;cv.style.width=W+"px";cv.style.height=H+"px";}
+function draw(){
+  g.clearRect(0,0,W,H);g.drawImage(src,0,0,W,H);
+  const q=P.map(p=>[p[0]*W,p[1]*H]);
+  g.save();g.fillStyle="rgba(30,20,60,.5)";g.beginPath();g.rect(0,0,W,H);g.moveTo(q[0][0],q[0][1]);for(const i of[3,2,1])g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill("evenodd");g.restore();
+  g.strokeStyle="#c9b3f5";g.lineWidth=2.5;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+  g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=1;g.beginPath();
+  for(const t of[1/3,2/3]){const a=[q[0][0]+(q[1][0]-q[0][0])*t,q[0][1]+(q[1][1]-q[0][1])*t],b=[q[3][0]+(q[2][0]-q[3][0])*t,q[3][1]+(q[2][1]-q[3][1])*t];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
+    const c=[q[0][0]+(q[3][0]-q[0][0])*t,q[0][1]+(q[3][1]-q[0][1])*t],d=[q[1][0]+(q[2][0]-q[1][0])*t,q[1][1]+(q[2][1]-q[1][1])*t];g.moveTo(c[0],c[1]);g.lineTo(d[0],d[1]);}
+  g.stroke();
+  q.forEach((p,i)=>{g.beginPath();g.arc(p[0],p[1],15,0,7);g.fillStyle=i===drag?"#9b7ede":"rgba(255,255,255,.95)";g.fill();g.lineWidth=3;g.strokeStyle="#9b7ede";g.stroke();
+    g.beginPath();g.arc(p[0],p[1],4,0,7);g.fillStyle=i===drag?"#fff":"#9b7ede";g.fill();});
+  document.getElementById("deg").textContent=(Math.abs(ang)<0.05?"0":ang.toFixed(1).replace(/\.0$/,""))+" °";
+  drawRuler();height();
+}
+// ---- cetvel ----
+const PPD=9;                                                   // derece başına piksel
+function drawRuler(){
+  const dpr=window.devicePixelRatio||1,w=rv.clientWidth,h=34;rv.width=w*dpr;rv.height=h*dpr;rg.setTransform(dpr,0,0,dpr,0,0);rg.clearRect(0,0,w,h);
+  const mid=w/2;
+  for(let d=-45;d<=45;d+=1){
+    const x=mid+(d-ang)*PPD*-1*-1;                             // cetvel açıya göre kayar
+    const px=mid+(d-ang)*PPD*-1;
+    if(px<0||px>w)continue;
+    const major=d%5===0,al=Math.max(0,1-Math.abs(px-mid)/(w/2));
+    rg.fillStyle="rgba(255,255,255,"+(0.25+0.6*al)+")";
+    if(major){rg.fillRect(px-1.5,h/2-9,3,18);}else{rg.beginPath();rg.arc(px,h/2,1.6,0,7);rg.fill();}
+  }
+  rg.fillStyle="#fff";rg.beginPath();rg.roundRect?rg.roundRect(mid-4,h/2-13,8,26,4):rg.rect(mid-4,h/2-13,8,26);rg.fill();
+}
+let rd=null;
+rv.addEventListener("pointerdown",e=>{rd=e.clientX;rv.setPointerCapture(e.pointerId);});
+rv.addEventListener("pointermove",e=>{if(rd===null)return;const dx=e.clientX-rd;rd=e.clientX;setAng(ang+dx/PPD);});
+const rend=()=>{if(rd!==null){rd=null;commit();}};rv.addEventListener("pointerup",rend);rv.addEventListener("pointercancel",rend);
+rv.addEventListener("dblclick",()=>{setAng(0);commit();});
+rv.addEventListener("wheel",e=>{e.preventDefault();setAng(ang+(e.deltaY>0?.5:-.5));clearTimeout(wt);wt=setTimeout(commit,250);},{passive:false});let wt;
+function setAng(a){ang=Math.max(-45,Math.min(45,Math.round(a*10)/10));drawRulerOnly();}
+function drawRulerOnly(){document.getElementById("deg").textContent=(Math.abs(ang)<0.05?"0":ang.toFixed(1).replace(/\.0$/,""))+" °";drawRuler();}
+function commit(){build();layout();reset();draw();send();}
+// ---- kırpma köşeleri ----
+function pos(e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/W,(e.clientY-b.top)/H];}
+cv.addEventListener("pointerdown",e=>{const p=pos(e);let best=-1,bd=1e9;P.forEach((q,i)=>{const d=Math.hypot((q[0]-p[0])*W,(q[1]-p[1])*H);if(d<bd){bd=d;best=i;}});
+  if(bd<40){drag=best;cv.setPointerCapture(e.pointerId);draw();}});
+cv.addEventListener("pointermove",e=>{if(drag<0)return;const p=pos(e);P[drag]=[Math.max(0,Math.min(1,p[0])),Math.max(0,Math.min(1,p[1]))];draw();});
+const end=()=>{if(drag>=0){drag=-1;draw();send();}};
+cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+// ---- butonlar ----
+document.getElementById("rl").onclick=()=>{rot=(rot+3)%4;commit();};
+document.getElementById("rr").onclick=()=>{rot=(rot+1)%4;commit();};
+document.getElementById("fh").onclick=()=>{fx=!fx;commit();};
+document.getElementById("fv").onclick=()=>{fy=!fy;commit();};
+document.getElementById("rs").onclick=()=>{reset();draw();send();};
+
+const CEVIRI_EN={"Köşelerdeki daireleri örgünün kenarlarına sürükle. Alttaki cetvelle fotoğrafı hafifçe eğ/düzelt, butonlarla çevir veya aynala.": "Drag the corner circles to the edges of your knitting. Use the ruler below to straighten the photo, and the buttons to rotate or flip it.", "90° sola çevir": "Rotate 90° left", "90° sağa çevir": "Rotate 90° right", "Köşeleri sıfırla": "Reset corners", "Serbest": "Free", "Yatay aynala": "Flip horizontally", "Dikey aynala": "Flip vertically"};
+let DIL="tr";
+function cevir(d){
+  if(d===DIL)return;DIL=d;
+  const w=document.createTreeWalker(document.getElementById("root"),NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const k=n.nodeValue.trim();if(!k)return;
+    if(!n._tr)n._tr=n.nodeValue;const tr=n._tr.trim();
+    if(CEVIRI_EN[tr]!==undefined)n.nodeValue=d==="en"?n._tr.replace(tr,CEVIRI_EN[tr]):n._tr;});
+  document.querySelectorAll("[title]").forEach(e=>{if(!e._tr)e._tr=e.title;e.title=d==="en"&&CEVIRI_EN[e._tr]?CEVIRI_EN[e._tr]:e._tr;});
+}
+window.addEventListener("message",ev=>{
+  if(!ev.data||ev.data.type!=="streamlit:render")return;
+  if(ev.data.args&&ev.data.args.dil)cevir(ev.data.args.dil);
+  const a=ev.data.args;if(a.anahtar===anahtar)return;anahtar=a.anahtar;
+  const im=new Image();im.onload=()=>{img=im;rot=0;fx=false;fy=false;ang=0;build();layout();reset();draw();};im.src=a.img;
+});
+window.addEventListener("resize",()=>{if(img){layout();draw();}});
+post({type:"streamlit:componentReady",apiVersion:1});
+</script></body></html>

@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Baloo+2:wght@700;800&display=swap');
+:root { --pembe:#e0598b; --koyu:#7a2e50; --metin:#8a4a63; --cizgi:#f1dde5; --yuzey:#ffffff; --yumusak:#fdf6f8; }
+* { box-sizing:border-box; }
+html,body { margin:0; font-family:'Nunito',sans-serif; background:transparent; color:var(--metin); }
+button { font:800 .82rem 'Nunito',sans-serif; color:var(--koyu); background:var(--yumusak); border:1px solid var(--cizgi); border-radius:999px;
+  padding:7px 13px; cursor:pointer; transition:background .15s, color .15s, transform .15s; }
+button:hover { background:#fde6ee; color:var(--pembe); }
+button.aktif { background:var(--pembe); border-color:var(--pembe); color:#fff; }
+button:active { transform:scale(.97); }
+select { font:700 .82rem 'Nunito',sans-serif; color:var(--koyu); border:1px solid var(--cizgi); border-radius:10px; padding:6px 8px; background:#fff; width:100%; }
+input[type=range] { accent-color:var(--pembe); width:100%; }
+h3 { margin:0 0 8px; font:800 1.02rem 'Baloo 2',sans-serif; color:var(--koyu); }
+.kart { background:var(--yuzey); border:1px solid var(--cizgi); border-radius:22px; box-shadow:0 10px 26px rgba(122,46,80,.08); }
+.ipucu { font-size:.78rem; line-height:1.4; }
+
+/* ------------------------------------------------ çizim */
+.cizim { display:grid; grid-template-columns:262px 1fr 262px; gap:14px; }
+.arac { padding:14px; display:flex; flex-direction:column; gap:13px; }
+.grup > b { display:block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--koyu); margin-bottom:6px; }
+.igneler { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.igneler button { border-radius:12px; padding:6px 5px; display:flex; align-items:center; gap:6px; font-size:.76rem; text-align:left; line-height:1.1; }
+.igneler button canvas { flex:none; width:30px; height:22px; border-radius:6px; background:#efe4d2; }
+.igneler button.aktif canvas { background:#fff3f7; }
+.tur-baslik { grid-column:1/-1; font-size:.68rem; font-weight:800; color:#b07a93; margin-top:4px; }
+.renkler { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; }
+.renk { aspect-ratio:1; border-radius:50%; border:2px solid rgba(0,0,0,.08); cursor:pointer; padding:0; }
+.renk:hover { transform:scale(1.1); }
+.renk.secili { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--pembe); }
+.renk-ad { font-size:.78rem; margin-top:6px; font-weight:700; color:var(--koyu); display:flex; align-items:center; gap:8px; }
+.renk-ad input { width:30px; height:24px; border:none; padding:0; background:none; cursor:pointer; }
+.ayar { display:grid; grid-template-columns:auto 1fr auto; gap:6px 8px; align-items:center; font-size:.78rem; font-weight:700; }
+.ayar output { font-weight:800; color:var(--koyu); min-width:30px; text-align:right; }
+.sira { display:flex; gap:6px; flex-wrap:wrap; } .sira button { flex:1; border-radius:12px; padding:7px 6px; }
+.sahne-kap { padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.ust-cubuk { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ust-cubuk .bosluk { flex:1; }
+.anahtar { display:inline-flex; padding:3px; border-radius:999px; background:var(--yumusak); border:1px solid var(--cizgi); }
+.anahtar button { border:none; background:transparent; padding:6px 12px; } .anahtar button.aktif { background:var(--pembe); color:#fff; }
+.sahne { border-radius:18px; padding:16px; display:flex; justify-content:safe center; align-items:flex-start; overflow:auto; max-height:720px; background:radial-gradient(circle at 50% 0%, #f8f1e7, #ece1d1); }
+.sahne canvas { width:min(100%, 620px); flex:none; aspect-ratio:1; touch-action:none; cursor:crosshair; display:block; }
+.donustur { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .donustur button { border-radius:12px; padding:7px 4px; font-size:.76rem; }
+.oklar { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-top:6px; } .oklar button { border-radius:10px; padding:6px 0; font-size:.9rem; } .oklar .bos { visibility:hidden; }
+.yakinlik { display:inline-flex; align-items:center; gap:6px; } .yakinlik b { min-width:44px; text-align:center; font-size:.8rem; color:var(--koyu); }
+.rehber { display:flex; gap:12px; align-items:flex-start; background:var(--yumusak); border-radius:14px; padding:10px 12px; font-size:.8rem; line-height:1.4; }
+.rehber canvas { flex:none; width:64px; height:44px; border-radius:10px; background:#efe4d2; }
+.rehber b { color:var(--koyu); }
+.yan { padding:14px; display:flex; flex-direction:column; gap:12px; }
+.liste { display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto; }
+.satir { display:grid; grid-template-columns:24px 1fr auto; gap:8px; align-items:center; font-size:.8rem; }
+.satir i { width:22px; height:22px; border-radius:50%; border:1px solid rgba(0,0,0,.12); }
+.satir span b { color:var(--koyu); }
+.indir { display:flex; flex-direction:column; gap:6px; } .indir button { border-radius:12px; text-align:left; }
+.bos { font-size:.8rem; padding:10px; border-radius:12px; background:var(--yumusak); }
+.bildirim { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 30px); opacity:0; pointer-events:none; background:var(--koyu); color:#fff;
+  padding:10px 18px; border-radius:999px; font-weight:800; font-size:.85rem; transition:all .25s; box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:20; }
+.bildirim.goster { opacity:1; transform:translate(-50%, 0); }
+
+/* ------------------------------------------------ hazır desenler */
+.desenler-ust { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; } .desenler-ust .bosluk { flex:1; }
+.izgara { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:14px; }
+.desen { padding:12px; display:flex; flex-direction:column; gap:9px; transition:transform .2s, box-shadow .2s; }
+.desen:hover { transform:translateY(-3px); box-shadow:0 16px 30px rgba(122,46,80,.14); }
+.desen .resim { border-radius:14px; cursor:zoom-in; background:radial-gradient(circle at 50% 30%, #fbf6ee, #efe5d6); aspect-ratio:1; display:flex; align-items:center; justify-content:center; }
+.desen .resim canvas { width:92%; height:92%; display:block; }
+.desen b { font:800 1.05rem 'Baloo 2',sans-serif; color:var(--koyu); }
+.desen .bilgi { font-size:.74rem; display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.etiket { font-size:.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#f4ecfd; color:#7d55b0; }
+.etiket.igne { background:#fdeef3; color:#b04a73; }
+.desen .dugmeler { display:flex; gap:6px; } .desen .dugmeler button { border-radius:12px; padding:7px 8px; white-space:nowrap; font-size:.78rem; } .desen .dugmeler .ac { flex:1; }
+.modal { position:fixed; inset:0; background:rgba(40,20,30,.55); display:none; align-items:center; justify-content:center; z-index:10; padding:16px; }
+.modal.acik { display:flex; }
+.modal .ic { max-width:900px; width:100%; max-height:96vh; overflow:auto; padding:18px; }
+.modal .ic .ust { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; } .modal .ic .ust .bosluk { flex:1; }
+.modal .govde { display:grid; grid-template-columns:1.3fr 1fr; gap:14px; align-items:start; }
+.modal .gorsel { display:flex; justify-content:center; background:radial-gradient(circle at 50% 30%, #fbf6ee, #efe5d6); border-radius:14px; padding:10px; }
+.modal .gorsel canvas { width:100%; max-width:470px; aspect-ratio:1; }
+@media (max-width: 760px) { .modal .govde { grid-template-columns:1fr; } }
+
+
+/* ------------------------------------------------ iğne rehberi */
+.rehber-kap { display:grid; grid-template-columns:262px 1fr; gap:14px; align-items:start; }
+.lejant { display:flex; flex-direction:column; gap:6px; font-size:.76rem; font-weight:700; padding:10px; border-radius:12px; background:var(--yumusak); }
+.lejant i { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:-3px; margin-right:6px; }
+.lejant i.c { background:#e0598b; border:2px solid #fff; box-shadow:0 0 0 1px #e0598b; } .lejant i.g { background:#fff; border:3px solid #7a2e50; }
+.rb-ana { padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.rb-bas { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+.rb-bas h2 { margin:0; font:800 1.6rem 'Baloo 2',sans-serif; color:var(--koyu); line-height:1.1; } .rb-bas p { margin:4px 0 0; font-size:.86rem; max-width:520px; }
+.rb-etiketler { display:flex; flex-wrap:wrap; gap:6px; align-items:center; max-width:360px; justify-content:flex-end; }
+.rb-etiketler .kullanim { width:100%; text-align:right; font-size:.78rem; }
+.rb-sahne { border-radius:18px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--cizgi); line-height:0; }
+.rb-sahne canvas { width:100%; display:block; }
+.rb-adim { display:flex; gap:12px; align-items:center; background:var(--yumusak); border-radius:14px; padding:10px 14px; min-height:58px; }
+.rb-adim .no { flex:none; font:800 1rem 'Baloo 2',sans-serif; color:#fff; background:var(--pembe); border-radius:999px; padding:4px 12px; }
+.rb-adim p { margin:0; font-size:.95rem; font-weight:700; color:var(--koyu); line-height:1.35; }
+.rb-kontrol { display:flex; align-items:center; gap:8px; } .rb-kontrol button:disabled { opacity:.45; cursor:default; }
+.noktalar2 { flex:1; display:flex; justify-content:center; gap:8px; }
+.noktalar2 i { width:11px; height:11px; border-radius:50%; background:var(--cizgi); cursor:pointer; transition:transform .2s; }
+.noktalar2 i.gecti { background:#f0bfd0; } .noktalar2 i.su { background:var(--pembe); transform:scale(1.35); }
+.rb-alt { display:grid; grid-template-columns:1fr 300px; gap:14px; align-items:start; }
+.rb-alt ul { margin:0; padding-left:18px; font-size:.84rem; line-height:1.5; } .rb-alt li { margin-bottom:4px; }
+.rb-ornek { display:flex; flex-direction:column; gap:8px; } .rb-ornek canvas { width:300px; height:170px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--cizgi); }
+.rb-ornek button { border-radius:12px; }
+@media (max-width: 900px) { .rehber-kap { grid-template-columns:1fr; } .rb-alt { grid-template-columns:1fr; } }
+
+/* ------------------------------------------------ koyu tema */
+body.koyu { --yuzey:#2a1a23; --yumusak:#341f2b; --cizgi:#4a2c3b; --metin:#d9bccb; --koyu:#f6dbe8; }
+body.koyu button:hover { background:#4a2a3a; }
+body.koyu select { background:#211419; color:#f0dbe6; border-color:#4a2c3b; }
+body.koyu .sahne { background:radial-gradient(circle at 50% 0%, #3a2731, #24171e); }
+body.koyu .etiket { background:#3d2a52; color:#d9c2ff; } body.koyu .etiket.igne { background:#4a2335; color:#ffc2d8; }
+body.koyu .tur-baslik { color:#c98aa8; }
+
+@media (max-width: 1080px) { .cizim { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="kok"></div>
+<div class="bildirim" id="bildirim"></div>
+<div class="modal" id="modal"><div class="ic kart"><div class="ust"><h3 id="mBaslik" style="margin:0"></h3><span class="bosluk"></span>
+  <div class="anahtar"><button id="mNakis" class="aktif"></button><button id="mDesen"></button></div>
+  <button id="mAc"></button><button id="mIndir"></button><button id="mKapat">✕</button></div>
+  <div class="govde"><div class="gorsel"><canvas id="mTuval"></canvas></div><div id="mListe"></div></div></div></div>
+<script>
+const AYAR = __AYAR__;      // {dil, tema, mod: 'cizim' | 'desenler'}
+const EN = AYAR.dil === 'en';
+const L = (tr, en) => EN ? en : tr;
+document.documentElement.lang = EN ? 'en' : 'tr';
+if (AYAR.tema === 'koyu') document.body.classList.add('koyu');
+
+// ================================================================ iğneler (temel 10 nakış iğnesi + tohum)
+const IGNELER = {
+  teyel:   { grup:'cizgi', ad:L('Teyel', 'Running'),        nasil:L('İğneyi eşit aralıklarla bir üstten bir alttan geçir. Kesik kesik, hafif bir çizgi verir.', 'Weave the needle up and down at even spacing for a light, dashed line.') },
+  geri:    { grup:'cizgi', ad:L('Gerisingeri', 'Backstitch'), nasil:L('Her ilmekte geri dönüp bir öncekinin ucuna bağlan. Kesintisiz, net bir kontur ve yazı çizgisi verir.', 'Go back to meet the end of the previous stitch each time for a solid, crisp outline or lettering.') },
+  yarma:   { grup:'cizgi', ad:L('Yarma', 'Split'),          nasil:L('İğneyi bir önceki ilmeğin ipliğinin ortasından çıkar. Düzgün, dolgun bir çizgi olur.', 'Bring the needle up through the middle of the previous stitch for a smooth, full line.') },
+  sap:     { grup:'cizgi', ad:L('Sap işi', 'Stem'),          nasil:L('İlmekleri hep aynı yana kaydırarak üst üste bindir. Burgulu ip gibi görünür; sap ve dallar için idealdir.', 'Overlap slanted stitches, always keeping the thread on the same side, for a twisted rope look — ideal for stems.') },
+  zincir:  { grup:'cizgi', ad:L('Zincir işi', 'Chain'),       nasil:L('Her ilmeği bir halka yapıp bir sonrakiyle sabitle. Kalın, dokulu bir çizgi olur; yan yana sıralarla alan da doldurur.', 'Make linked loops, each anchoring the last, for a bold textured line; rows of it can fill an area.') },
+  papatya: { grup:'damga', ad:L('Papatya yaprağı', 'Lazy daisy'), nasil:L('Tek bir halka yapıp ucundan küçük bir iğneyle tuttur. Yaprak, taç yaprağı ve damla için kullanılır. Sürükleyerek yönünü ver.', 'A single loop tacked at its tip — for leaves, petals and raindrops. Drag to set its direction.') },
+  cicek:   { grup:'damga', ad:L('Papatya çiçeği', 'Daisy flower'), nasil:L('Bir merkez etrafında papatya yaprakları, ortada Fransız düğümleri. Tıkla ve sürükleyerek büyüklüğünü seç.', 'Lazy-daisy petals around a centre of French knots. Click and drag to size it.') },
+  y:       { grup:'damga', ad:L('Y iğnesi', 'Fly stitch'),     nasil:L('V şeklinde bir halka yapıp ortasından aşağı doğru tuttur. Tek tek, sıra hâlinde ya da eğrelti yaprağı gibi dizilir.', 'A V-shaped loop tied down in the middle; use singly, in rows, or stacked like a fern.') },
+  dugum:   { grup:'damga', ad:L('Fransız düğümü', 'French knot'), nasil:L('İpliği iğneye birkaç kez sarıp çıktığın yerin yanından geri gir. Kabarık bir nokta olur: göz, çiçek ortası. Sürükleyince düğüm serpiştirir.', 'Wrap the thread round the needle and go back down beside where it came up — a raised dot for eyes and flower centres. Drag to scatter knots.') },
+  saten:   { grup:'dolgu', ad:L('Saten dolgu', 'Satin'),        nasil:L('Uzun düz iğneleri yan yana sık sık diz. Küçük alanları pürüzsüz ve parlak doldurur. Alanın çevresini çiz.', 'Lay long straight stitches closely side by side to fill small shapes smoothly. Draw around the area.') },
+  uzunkisa:{ grup:'dolgu', ad:L('Uzun-kısa dolgu', 'Long & short'), nasil:L('İlk sırada uzun ve kısa iğneleri sırayla, sonraki sıralarda hep uzun iğneler at. Büyük alanları doldurur, renk geçişi yapar.', 'Alternate long and short stitches in the first row, then long ones; fills large areas and blends colours.') },
+  tohum:   { grup:'dolgu', ad:L('Tohum işi', 'Seed'),          nasil:L('Kısa iğneleri farklı yönlerde serpiştir. Dokulu, hafif bir dolgu verir.', 'Scatter tiny stitches in random directions for a light, textured fill.') },
+};
+const GRUP_ADI = { cizgi:L('Çizgi iğneleri', 'Line stitches'), damga:L('Tek iğneler', 'Single stitches'), dolgu:L('Dolgu iğneleri', 'Fill stitches') };
+const RENKLER = [
+  ['#ffffff','Beyaz','White'], ['#f5ead2','Krem','Cream'], ['#f7d56b','Limon','Lemon'], ['#f2b43a','Hardal','Mustard'], ['#f08a3c','Turuncu','Orange'],
+  ['#f0928a','Mercan','Coral'], ['#f29ab8','Pembe','Pink'], ['#e0598b','Gül','Rose'], ['#d8313f','Kırmızı','Red'], ['#8e2a3c','Bordo','Burgundy'],
+  ['#c9a5f0','Lavanta','Lavender'], ['#8e6cc9','Mor','Purple'], ['#9fcdee','Bebek mavisi','Baby blue'], ['#5b8fd9','Mavi','Blue'],
+  ['#2f4f8f','Lacivert','Navy'], ['#a8c97a','Fıstık','Pistachio'], ['#6a9a48','Yaprak','Leaf'], ['#3f6b3a','Orman','Forest'], ['#a0673f','Tarçın','Cinnamon'],
+  ['#5e3b2a','Kahve','Brown'], ['#2a2527','Siyah','Black']
+].map(([hex, tr, en]) => ({hex, ad: L(tr, en)}));
+const KUMASLAR = { keten:['#e7d9c1', L('Keten','Linen')], krem:['#f5eee1', L('Krem','Cream')], beyaz:['#fbfaf6', L('Beyaz','White')],
+  pembe:['#f5dfe3', L('Pudra','Blush')], adacayi:['#cfd9c3', L('Adaçayı','Sage')], lacivert:['#2d3753', L('Lacivert','Navy')], siyah:['#28232a', L('Siyah','Black')] };
+const renkAdi = hex => (RENKLER.find(r => r.hex === hex) || {ad: hex}).ad;
+function rgb(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+function ton(h, k){ const c = rgb(h).map(v => Math.max(0, Math.min(255, Math.round(k>1 ? v+(255-v)*(k-1) : v*k)))); return `rgb(${c})`; }
+function rasgele(t){ let a = t >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const KAT_EN = { 2:4.2, 3:6, 6:9.5, 12:15 };                 // iplik kat sayısı -> sanal genişlik (1000 birimlik kasnak)
+
+// ================================================================ geometri
+const uz = (a,b) => Math.hypot(b[0]-a[0], b[1]-a[1]);
+function yenidenOrnekle(p, adim) {                    // çizgi boyunca eşit aralıklı noktalar
+  if (p.length < 2) return p.slice(); const o = [p[0]]; let kalan = adim;
+  for (let i=1;i<p.length;i++){ let a = p[i-1]; const b = p[i]; let d = uz(a,b);
+    while (d >= kalan) { const t = kalan/d; a = [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; o.push(a); d = uz(a,b); kalan = adim; }
+    kalan -= d; }
+  if (uz(o[o.length-1], p[p.length-1]) > adim*0.35) o.push(p[p.length-1]);
+  return o;
+}
+function yumusat(p, kez=2) { for (let k=0;k<kez;k++){ if (p.length<3) return p; const o=[p[0]];
+  for (let i=0;i<p.length-1;i++){ const a=p[i], b=p[i+1]; o.push([a[0]*.75+b[0]*.25, a[1]*.75+b[1]*.25], [a[0]*.25+b[0]*.75, a[1]*.25+b[1]*.75]); }
+  o.push(p[p.length-1]); p = o; } return p; }
+function icinde(p, poly) { let c = false; for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const [xi,yi]=poly[i], [xj,yj]=poly[j];
+  if ((yi>p[1]) !== (yj>p[1]) && p[0] < (xj-xi)*(p[1]-yi)/(yj-yi)+xi) c = !c; } return c; }
+function tarama(poly, aci, aralik) {                  // çokgeni 'aci' yönünde çizgilerle tara -> [ [u0,u1,v], ... ] + dönüşüm
+  const c = Math.cos(aci), s = Math.sin(aci), U = q => q[0]*c + q[1]*s, V = q => -q[0]*s + q[1]*c;
+  const vs = poly.map(V), vmin = Math.min(...vs), vmax = Math.max(...vs), sat = [];
+  for (let v = vmin + aralik/2; v < vmax; v += aralik) { const us = [];
+    for (let i=0;i<poly.length;i++){ const a = poly[i], b = poly[(i+1)%poly.length], va = V(a), vb = V(b);
+      if ((va <= v) !== (vb <= v)) { const t = (v-va)/(vb-va); us.push(U(a) + (U(b)-U(a))*t); } }
+    us.sort((x,y) => x-y); const parca = []; for (let k=0;k+1<us.length;k+=2) parca.push([us[k], us[k+1]]); sat.push({v, parca}); }
+  return { sat, geri: (u, v) => [u*c - v*s, u*s + v*c] };
+}
+
+// ================================================================ ip çizimi
+function ip(ctx, pts, renk, w, opt = {}) {           // bükümlü iplik: gölge + gövde + parlaklık + lif çizgileri
+  if (pts.length < 2) return;
+  const yol = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0], pts[i][1]); if (opt.kapali) ctx.closePath(); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(w*0.12, w*0.2); ctx.strokeStyle = 'rgba(40,25,20,.28)'; ctx.lineWidth = w*1.2; yol(); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = ton(renk, 0.8); ctx.lineWidth = w; yol(); ctx.stroke();
+  ctx.strokeStyle = ton(renk, opt.saten ? 1.12 : 1.0); ctx.lineWidth = w*0.58; yol(); ctx.stroke();
+  if (opt.saten) { ctx.strokeStyle = ton(renk, 1.32); ctx.lineWidth = w*0.18; ctx.save(); ctx.translate(-w*0.12, -w*0.12); yol(); ctx.stroke(); ctx.restore(); return; }
+  const adim = Math.max(2.2, w*0.62); ctx.lineWidth = Math.max(0.5, w*0.13);
+  for (let i=1;i<pts.length;i++){ const a = pts[i-1], b = pts[i], d = uz(a,b); if (d < 0.01) continue;
+    const ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, r = w*0.42;
+    for (let s = adim*0.5; s < d; s += adim) { const mx = a[0]+ux*s, my = a[1]+uy*s;
+      ctx.strokeStyle = ton(renk, 0.66); ctx.beginPath(); ctx.moveTo(mx-nx*r-ux*r*0.6, my-ny*r-uy*r*0.6); ctx.lineTo(mx+nx*r+ux*r*0.6, my+ny*r+uy*r*0.6); ctx.stroke();
+      ctx.strokeStyle = ton(renk, 1.3); ctx.beginPath(); ctx.moveTo(mx-nx*r*0.45+ux*w*0.25, my-ny*r*0.45+uy*w*0.25); ctx.lineTo(mx+ux*w*0.5, my+uy*w*0.5); ctx.stroke(); } }
+}
+function halka(a, b, gen, n=14) {                     // a'dan b'ye damla biçimli halka (zincir/papatya)
+  const d = uz(a,b) || 1, ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, o = [];
+  for (let i=0;i<=n;i++){ const t = i/n*Math.PI*2, k = (1-Math.cos(t))/2, yan = Math.sin(t) * gen * Math.sin(k*Math.PI*0.5 + 0.0) ;
+    const boy = k * d; o.push([a[0]+ux*boy+nx*yan*Math.pow(k,0.6), a[1]+uy*boy+ny*yan*Math.pow(k,0.6)]); }
+  return o;
+}
+function dugumCiz(ctx, p, renk, w) {
+  const r = w*0.95, sp = [];
+  for (let i=0;i<=26;i++){ const t = i/26*Math.PI*3.2, rr = r*(0.25 + 0.6*i/26); sp.push([p[0]+Math.cos(t)*rr, p[1]+Math.sin(t)*rr]); }
+  ctx.fillStyle = 'rgba(40,25,20,.3)'; ctx.beginPath(); ctx.arc(p[0]+w*0.2, p[1]+w*0.3, r*1.05, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = ton(renk, 0.78); ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI*2); ctx.fill();
+  ip(ctx, sp, renk, w*0.62, {});
+}
+
+// ---- her iğne türünün gerçekçi çizimi
+function igneCiz(ctx, s) {
+  const w = KAT_EN[s.kat] || 6, boy = s.boy || 22, R = s.renk, p = s.pts;
+  if (s.tur === 'teyel' || s.tur === 'geri' || s.tur === 'yarma' || s.tur === 'sap' || s.tur === 'zincir') {
+    const q = yenidenOrnekle(p, s.tur === 'zincir' ? boy*0.9 : boy);
+    for (let i=0;i<q.length-1;i++){ const a = q[i], b = q[i+1], d = uz(a,b); if (d < 0.5) continue;
+      const ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux;
+      if (s.tur === 'teyel') ip(ctx, [[a[0]+ux*d*0.12, a[1]+uy*d*0.12], [a[0]+ux*d*0.68, a[1]+uy*d*0.68]], R, w);
+      else if (s.tur === 'geri') ip(ctx, [[a[0]+ux*w*0.25, a[1]+uy*w*0.25], [b[0]-ux*w*0.25, b[1]-uy*w*0.25]], R, w);
+      else if (s.tur === 'yarma') { ip(ctx, [[a[0]-ux*d*0.18, a[1]-uy*d*0.18], [b[0], b[1]]], R, w*1.05); }
+      else if (s.tur === 'sap') { const o = w*0.32, c = q[Math.min(q.length-1, i+1)], e = [a[0]+(c[0]-a[0])*1.55, a[1]+(c[1]-a[1])*1.55];
+        ip(ctx, [[a[0]-nx*o, a[1]-ny*o], [e[0]+nx*o, e[1]+ny*o]], R, w); }
+      else { ip(ctx, halka(a, [b[0]+ux*w*0.3, b[1]+uy*w*0.3], w*0.95), R, w*0.72, {kapali:true}); }
+    }
+    if (s.tur === 'zincir' && q.length > 1) { const a = q[q.length-1], b = q[q.length-2], d = uz(a,b)||1;    // son halkayı tutturan küçük iğne
+      ip(ctx, [a, [a[0]+(a[0]-b[0])/d*w*0.6, a[1]+(a[1]-b[1])/d*w*0.6]], R, w*0.7); }
+    return;
+  }
+  if (s.tur === 'papatya') { const [a, b] = p, d = uz(a,b)||1, ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d;
+    ip(ctx, halka(a, b, Math.max(w*1.1, d*0.32), 18), R, w*0.85, {kapali:true});
+    ip(ctx, [[b[0]-ux*w*0.6, b[1]-uy*w*0.6], [b[0]+ux*w*0.9, b[1]+uy*w*0.9]], R, w*0.75); return; }
+  if (s.tur === 'cicek') { const [m, k] = p, r = Math.max(18, uz(m,k)), n = r > 60 ? 8 : 6, a0 = Math.atan2(k[1]-m[1], k[0]-m[0]);
+    for (let i=0;i<n;i++){ const a = a0 + i*Math.PI*2/n, ic = [m[0]+Math.cos(a)*r*0.2, m[1]+Math.sin(a)*r*0.2], dis = [m[0]+Math.cos(a)*r, m[1]+Math.sin(a)*r];
+      igneCiz(ctx, {tur:'papatya', renk:R, kat:s.kat, pts:[ic, dis]}); }
+    const ortaR = s.orta || '#f2b43a';
+    [[0,0],[0.6,0.5],[-0.6,0.45],[0.1,-0.7]].forEach(([x,y]) => dugumCiz(ctx, [m[0]+x*w*1.6, m[1]+y*w*1.6], ortaR, w)); return; }
+  if (s.tur === 'y') { const [a, b] = p, d = uz(a,b)||1, ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, gen = d*0.55;
+    const sol = [a[0]-nx*gen, a[1]-ny*gen], sag = [a[0]+nx*gen, a[1]+ny*gen], orta = [a[0]+ux*d*0.55, a[1]+uy*d*0.55];
+    ip(ctx, [sol, [ (sol[0]+orta[0])/2 + ux*d*0.08, (sol[1]+orta[1])/2 + uy*d*0.08 ], orta, [ (sag[0]+orta[0])/2 + ux*d*0.08, (sag[1]+orta[1])/2 + uy*d*0.08 ], sag], R, w*0.85);
+    ip(ctx, [orta, b], R, w*0.85); return; }
+  if (s.tur === 'dugum') { p.forEach(q => dugumCiz(ctx, q, R, w)); return; }
+  if (s.tur === 'saten' || s.tur === 'uzunkisa' || s.tur === 'tohum') {
+    if (p.length < 3) return;
+    ctx.save(); ctx.beginPath(); p.forEach((q,i) => i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.clip();
+    if (s.tur === 'tohum') { const rnd = rasgele(s.t || 7), xs = p.map(q=>q[0]), ys = p.map(q=>q[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), adim = boy*0.95;
+      for (let y=y0; y<y1; y+=adim) for (let x=x0; x<x1; x+=adim) { const q = [x + rnd()*adim, y + rnd()*adim]; if (!icinde(q, p)) continue;
+        const a = rnd()*Math.PI, l = boy*0.38, dx = Math.cos(a)*l/2, dy = Math.sin(a)*l/2, nx = -Math.sin(a)*w*0.55, ny = Math.cos(a)*w*0.55;
+        ip(ctx, [[q[0]-dx-nx, q[1]-dy-ny], [q[0]+dx-nx, q[1]+dy-ny]], R, w*0.85); ip(ctx, [[q[0]-dx+nx, q[1]-dy+ny], [q[0]+dx+nx, q[1]+dy+ny]], R, w*0.85); }
+      ctx.restore(); return; }
+    const aci = (s.aci ?? 45) * Math.PI/180, T = tarama(p, aci, w*0.78);
+    if (s.tur === 'saten') T.sat.forEach(({v, parca}) => parca.forEach(([u0,u1]) => ip(ctx, [T.geri(u0-w*0.3, v), T.geri(u1+w*0.3, v)], R, w*0.95, {saten:true})));
+    else { const uzun = boy*1.7, rnd = rasgele(s.t || 3);
+      T.sat.forEach(({v, parca}, k) => parca.forEach(([u0,u1]) => { let u = u0 - (k%2 ? uzun*0.5 : 0) - rnd()*uzun*0.2;
+        while (u < u1) { const son = Math.min(u1+w*0.3, u + uzun*(0.85 + rnd()*0.3)); const bas = Math.max(u0-w*0.3, u);
+          if (son - bas > w*0.6) ip(ctx, [T.geri(bas, v), T.geri(son, v)], R, w*0.95, {saten:true}); u = son - w*0.2; } })); }
+    ctx.restore(); return;
+  }
+}
+// ---- desen (aktarım çizgisi) görünümü
+function desenCiz(ctx, s) {
+  const p = s.pts, R = s.renk; ctx.strokeStyle = R; ctx.fillStyle = R; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.setLineDash([]);
+  const cizgi = (q, kapali) => { ctx.beginPath(); q.forEach((a,i) => i ? ctx.lineTo(a[0],a[1]) : ctx.moveTo(a[0],a[1])); if (kapali) ctx.closePath(); ctx.stroke(); };
+  if (IGNELER[s.tur].grup === 'cizgi') {
+    if (s.tur === 'teyel') ctx.setLineDash([12, 9]); if (s.tur === 'zincir') ctx.lineWidth = 5; if (s.tur === 'sap') ctx.lineWidth = 4;
+    cizgi(p); ctx.setLineDash([]);
+    if (s.tur === 'geri') yenidenOrnekle(p, s.boy||22).forEach(q => { ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, Math.PI*2); ctx.fill(); });
+    if (s.tur === 'zincir') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; yenidenOrnekle(p, (s.boy||22)*0.9).forEach(q => { ctx.beginPath(); ctx.arc(q[0], q[1], 2, 0, Math.PI*2); ctx.stroke(); }); }
+    return; }
+  if (s.tur === 'dugum') { p.forEach(q => { ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, Math.PI*2); ctx.fill(); }); return; }
+  if (s.tur === 'papatya') { ctx.lineWidth = 2.5; cizgi(halka(p[0], p[1], Math.max(7, uz(p[0],p[1])*0.32), 18), true); return; }
+  if (s.tur === 'cicek') { const [m,k] = p, r = Math.max(18, uz(m,k)), n = r > 60 ? 8 : 6, a0 = Math.atan2(k[1]-m[1], k[0]-m[0]); ctx.lineWidth = 2.5;
+    for (let i=0;i<n;i++){ const a = a0 + i*Math.PI*2/n; cizgi(halka([m[0]+Math.cos(a)*r*0.2, m[1]+Math.sin(a)*r*0.2], [m[0]+Math.cos(a)*r, m[1]+Math.sin(a)*r], r*0.25, 18), true); }
+    ctx.fillStyle = s.orta || '#f2b43a'; ctx.beginPath(); ctx.arc(m[0], m[1], 7, 0, Math.PI*2); ctx.fill(); return; }
+  if (s.tur === 'y') { const [a,b] = p, d = uz(a,b)||1, ux=(b[0]-a[0])/d, uy=(b[1]-a[1])/d, nx=-uy, ny=ux, g=d*0.55, o=[a[0]+ux*d*0.55, a[1]+uy*d*0.55];
+    ctx.lineWidth = 2.5; cizgi([[a[0]-nx*g, a[1]-ny*g], o, [a[0]+nx*g, a[1]+ny*g]]); cizgi([o, b]); return; }
+  // dolgular: kesik kontur + yön çizgileri
+  ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); cizgi(p, true); ctx.setLineDash([]);
+  ctx.save(); ctx.beginPath(); p.forEach((q,i) => i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.clip();
+  ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+  if (s.tur === 'tohum') { const rnd = rasgele(s.t||7), xs = p.map(q=>q[0]), ys = p.map(q=>q[1]);
+    for (let y=Math.min(...ys); y<Math.max(...ys); y+=26) for (let x=Math.min(...xs); x<Math.max(...xs); x+=26) { const a = rnd()*Math.PI, q=[x+rnd()*26, y+rnd()*26];
+      cizgi([[q[0]-Math.cos(a)*5, q[1]-Math.sin(a)*5], [q[0]+Math.cos(a)*5, q[1]+Math.sin(a)*5]]); } }
+  else { const T = tarama(p, (s.aci ?? 45)*Math.PI/180, s.tur === 'saten' ? 16 : 22); if (s.tur === 'uzunkisa') ctx.setLineDash([26, 8]);
+    T.sat.forEach(({v, parca}) => parca.forEach(([u0,u1]) => cizgi([T.geri(u0, v), T.geri(u1, v)]))); }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+}
+
+// ================================================================ kasnak ve kumaş
+const MERKEZ = 500, YARICAP = 455;
+const kumasOnbellek = {};
+function kumasDoku(renk) {                             // keten dokusu
+  if (!kumasOnbellek[renk]) { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), rnd = rasgele(11);
+    x.fillStyle = renk; x.fillRect(0,0,96,96);
+    for (let i=0;i<96;i+=3) { x.fillStyle = `rgba(255,255,255,${0.05 + rnd()*0.08})`; x.fillRect(0, i, 96, 1.4); x.fillStyle = `rgba(0,0,0,${0.025 + rnd()*0.05})`; x.fillRect(i, 0, 1.2, 96); }
+    for (let i=0;i<70;i++) { x.fillStyle = `rgba(${rnd()<.5?'255,255,255':'0,0,0'},${0.05+rnd()*0.06})`; x.fillRect(rnd()*96, rnd()*96, 2+rnd()*9, 1); }
+    kumasOnbellek[renk] = c; }
+  return kumasOnbellek[renk];
+}
+// ölçek: 1000 sanal birim -> tuval
+function sahneCiz(ctx, boyut, ciz, kumas, gorunum, onizleme) {
+  ctx.save(); ctx.clearRect(0, 0, boyut, boyut); const k = boyut/1000; ctx.scale(k, k);
+  // kasnağın dışındaki kumaş (gölgeli)
+  ctx.save(); ctx.beginPath(); ctx.arc(MERKEZ, MERKEZ, YARICAP+40, 0, Math.PI*2); ctx.fillStyle = ctx.createPattern(kumasDoku(ton(KUMASLAR[kumas]?.[0] || '#e7d9c1', 0.93)), 'repeat'); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(MERKEZ, MERKEZ, YARICAP, 0, Math.PI*2); ctx.clip();
+  ctx.fillStyle = gorunum === 'desen' ? '#fbfaf6' : ctx.createPattern(kumasDoku(KUMASLAR[kumas]?.[0] || '#e7d9c1'), 'repeat'); ctx.fillRect(0, 0, 1000, 1000);
+  const ic = ctx.createRadialGradient(MERKEZ, MERKEZ, YARICAP*0.6, MERKEZ, MERKEZ, YARICAP); ic.addColorStop(0, 'rgba(0,0,0,0)'); ic.addColorStop(1, 'rgba(60,35,20,.18)');
+  ctx.fillStyle = ic; ctx.fillRect(0,0,1000,1000);
+  ciz.forEach(s => gorunum === 'desen' ? desenCiz(ctx, s) : igneCiz(ctx, s));
+  if (onizleme) onizleme(ctx);
+  ctx.restore();
+  // ahşap kasnak
+  const ah = (r, g) => { ctx.beginPath(); ctx.arc(MERKEZ, MERKEZ, r, 0, Math.PI*2); ctx.lineWidth = g; ctx.stroke(); };
+  ctx.strokeStyle = 'rgba(60,35,20,.25)'; ah(YARICAP+18, 34);
+  const kg = ctx.createLinearGradient(0, 0, 1000, 1000); kg.addColorStop(0, '#e8c99d'); kg.addColorStop(0.5, '#cfa572'); kg.addColorStop(1, '#b6874f');
+  ctx.strokeStyle = kg; ah(YARICAP+14, 28); ctx.strokeStyle = 'rgba(255,240,215,.55)'; ah(YARICAP+4, 3); ctx.strokeStyle = 'rgba(90,55,25,.35)'; ah(YARICAP+27, 2.5);
+  ctx.fillStyle = kg; ctx.strokeStyle = '#9c6f3e'; ctx.lineWidth = 3;            // vida başlığı
+  ctx.beginPath(); ctx.roundRect(MERKEZ-34, MERKEZ-YARICAP-44, 68, 34, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9cbd0'; ctx.beginPath(); ctx.arc(MERKEZ, MERKEZ-YARICAP-27, 10, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#8f9296'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(MERKEZ-6, MERKEZ-YARICAP-27); ctx.lineTo(MERKEZ+6, MERKEZ-YARICAP-27); ctx.stroke();
+  ctx.restore();
+}
+function ozetListe(ciz) {                              // renk + iğne gruplarına göre ip uzunluğu (yaklaşık)
+  const g = {};
+  ciz.forEach(s => { const k = s.renk + '|' + s.tur; const w = KAT_EN[s.kat] || 6; let l = 0;
+    if (IGNELER[s.tur].grup === 'cizgi') for (let i=1;i<s.pts.length;i++) l += uz(s.pts[i-1], s.pts[i]);
+    else if (s.tur === 'dugum') l = s.pts.length * 40;
+    else if (s.tur === 'papatya' || s.tur === 'y') l = uz(s.pts[0], s.pts[1]) * 2.6;
+    else if (s.tur === 'cicek') l = uz(s.pts[0], s.pts[1]) * 2.6 * 7 + 160;
+    else { let a = 0; for (let i=0, j=s.pts.length-1; i<s.pts.length; j=i++) a += (s.pts[j][0]+s.pts[i][0])*(s.pts[j][1]-s.pts[i][1]); a = Math.abs(a)/2;
+      l = a / (w*0.78) * (s.tur === 'tohum' ? 0.35 : 1); }
+    if (!g[k]) g[k] = { renk: s.renk, tur: s.tur, kat: s.kat, l: 0, n: 0 }; g[k].l += l; g[k].n++; });
+  // 1000 birim = 15 cm kasnak; ön + arka yüz için ×2
+  return Object.values(g).map(o => ({...o, m: o.l * 0.015 * 2 / 100})).sort((a,b) => b.m - a.m);
+}
+function listeHtml(ciz) {
+  const l = ozetListe(ciz);
+  if (!l.length) return `<div class="bos">${L('Henüz iğne yok. Bir iğne türü ve renk seçip kasnağın içine çiz.', 'No stitches yet. Pick a stitch and a colour, then draw inside the hoop.')}</div>`;
+  return l.map(o => `<div class="satir"><i style="background:${o.renk}"></i><span><b>${renkAdi(o.renk)}</b> · ${IGNELER[o.tur].ad}<br>${o.kat} ${L('kat', 'strands')}</span><span>≈${Math.max(0.1, o.m).toFixed(1)} m</span></div>`).join('');
+}
+function desenPng(ciz, kumas, baslik) {
+  const c = document.createElement('canvas'), S = 900, ozet = ozetListe(ciz), satH = 30, lejH = 70 + ozet.length*satH;
+  c.width = S + 520; c.height = Math.max(S + 90, 110 + lejH); const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#7a2e50'; x.font = '800 26px Nunito, sans-serif'; x.fillText(baslik, 30, 44);
+  x.fillStyle = '#8a4a63'; x.font = '600 14px Nunito, sans-serif'; x.fillText(L('15 cm kasnak için aktarım deseni · Loopify', 'Transfer pattern for a 15 cm hoop · Loopify'), 30, 66);
+  const t = document.createElement('canvas'); t.width = t.height = S; sahneCiz(t.getContext('2d'), S, ciz, kumas, 'desen'); x.drawImage(t, 10, 80);
+  let y = 110; const X = S + 30; x.fillStyle = '#7a2e50'; x.font = '800 18px Nunito, sans-serif'; x.fillText(L('İğneler ve renkler', 'Stitches and colours'), X, y); y += 22;
+  ozet.forEach(o => { x.fillStyle = o.renk; x.beginPath(); x.arc(X+11, y+10, 10, 0, Math.PI*2); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.stroke();
+    x.fillStyle = '#5a3346'; x.font = '700 14px Nunito, sans-serif'; x.fillText(`${renkAdi(o.renk)} — ${IGNELER[o.tur].ad} (${o.kat} ${L('kat', 'strands')}) · ≈${Math.max(0.1, o.m).toFixed(1)} m`, X+30, y+15); y += satH; });
+  y += 20; x.fillStyle = '#7a2e50'; x.font = '800 16px Nunito, sans-serif'; x.fillText(L('Nasıl yapılır?', 'How to stitch'), X, y); y += 8;
+  x.font = '600 12.5px Nunito, sans-serif'; x.fillStyle = '#6a4a58';
+  [...new Set(ozet.map(o => o.tur))].forEach(tr => { const sozcuk = (IGNELER[tr].ad + ': ' + IGNELER[tr].nasil).split(' '); let satir = '';
+    y += 18; sozcuk.forEach(k => { if (x.measureText(satir + k).width > 480) { x.fillText(satir, X, y); y += 16; satir = ''; } satir += k + ' '; }); x.fillText(satir, X, y); y += 4; });
+  return c;
+}
+function indir(kaynak, ad) {
+  const yap = blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+  if (kaynak instanceof Blob) yap(kaynak); else kaynak.toBlob(yap, 'image/png');
+}
+function bildir(m) { const b = document.getElementById('bildirim'); b.textContent = m; b.classList.add('goster'); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove('goster'), 2600); }
+const depo = { al(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, koy(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } } };
+function igneSimgesi(c, tur, renk) {                  // araç düğmesindeki küçük örnek
+  const x = c.getContext('2d'), dpr = 2; c.width = 60*dpr; c.height = 44*dpr; x.scale(dpr*60/100, dpr*44/72);
+  const ornek = { teyel:{pts:[[8,40],[92,32]], boy:20}, geri:{pts:[[8,40],[92,32]], boy:20}, yarma:{pts:[[8,40],[92,32]], boy:22}, sap:{pts:[[8,44],[50,30],[92,38]], boy:20},
+    zincir:{pts:[[10,38],[90,38]], boy:22}, papatya:{pts:[[30,58],[70,14]]}, cicek:{pts:[[50,36],[78,36]]}, y:{pts:[[50,14],[50,62]]}, dugum:{pts:[[30,36],[52,30],[72,42]]},
+    saten:{pts:[[14,14],[86,14],[86,60],[14,60]], aci:60}, uzunkisa:{pts:[[10,12],[90,12],[90,62],[10,62]], aci:0, boy:20}, tohum:{pts:[[8,8],[92,8],[92,66],[8,66]], boy:22, t:5} }[tur];
+  igneCiz(x, {tur, renk, kat:3, ...ornek});
+}
+
+// ================================================================ hazır desenler
+function bez(p0,p1,p2,n=24){ const o=[]; for(let i=0;i<=n;i++){ const t=i/n, a=(1-t)*(1-t), b=2*(1-t)*t, c=t*t; o.push([a*p0[0]+b*p1[0]+c*p2[0], a*p0[1]+b*p1[1]+c*p2[1]]); } return o; }
+function elips(cx,cy,rx,ry,rot=0,n=48,a0=0,a1=Math.PI*2){ const o=[], c=Math.cos(rot), s=Math.sin(rot); for(let i=0;i<=n;i++){ const t=a0+(a1-a0)*i/n, x=Math.cos(t)*rx, y=Math.sin(t)*ry; o.push([cx+x*c-y*s, cy+x*s+y*c]); } return o; }
+function kalpYol(cx,cy,s,n=80){ const o=[]; for(let i=0;i<n;i++){ const t=i/n*Math.PI*2; o.push([cx+s*16*Math.pow(Math.sin(t),3)/16, cy-s*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16]); } return o; }
+const I = (tur, renk, pts, ek={}) => ({ tur, renk, kat: ek.kat || 3, pts, aci: ek.aci, boy: ek.boy || 22, t: ek.t || 1, orta: ek.orta });
+const yaprakCifti = (yol, aralik, boy, renk, adim=0) => { const o = []; const q = yenidenOrnekle(yol, aralik);
+  q.forEach((p, i) => { if (i < 1 || i >= q.length-1) return; const a = q[i-1], b = q[i+1], d = uz(a,b)||1, ux=(b[0]-a[0])/d, uy=(b[1]-a[1])/d, nx=-uy, ny=ux, yon = (i+adim)%2 ? 1 : -1;
+    o.push(I('papatya', renk, [p, [p[0]+(nx*yon*0.8+ux*0.6)*boy, p[1]+(ny*yon*0.8+uy*0.6)*boy]], {kat:3})); }); return o; };
+const HAZIR = [
+  { k:'papatyalar', ad:L('Papatyalar','Daisies'), kumas:'keten', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    const saplar = [ bez([500,860],[470,620],[380,380]), bez([500,860],[520,560],[560,290]), bez([500,860],[560,640],[680,450]) ];
+    saplar.forEach(y => o.push(I('sap', '#6a9a48', y, {boy:20})));
+    saplar.forEach((y,i) => o.push(...yaprakCifti(y.slice(8, 20), 46, 44, '#6a9a48', i)));
+    [[380,380,82],[560,290,90],[680,450,72]].forEach(([x,y,r]) => o.push(I('cicek', '#ffffff', [[x,y],[x+r,y-12]], {kat:3})));
+    o.push(I('zincir', '#e0598b', [...bez([420,860],[500,800],[580,860])], {boy:20})); o.push(I('papatya', '#e0598b', [[500,830],[455,880]])); o.push(I('papatya', '#e0598b', [[500,830],[545,880]]));
+    return o; })() },
+  { k:'lavanta', ad:L('Lavanta demeti','Lavender'), kumas:'krem', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    [-150,-75,0,75,150].forEach((dx, i) => { const ust = [500+dx*1.25, 250 + Math.abs(dx)*0.5], y = bez([500+dx*0.12, 820], [500+dx*0.3, 560], ust);
+      o.push(I('sap', '#6a9a48', y, {boy:20, kat:2}));
+      const tepe = y.slice(11); tepe.forEach((p, j) => { if (j % 2) return; [-1, 1].forEach(yon => o.push(I('papatya', j % 4 ? '#8e6cc9' : '#c9a5f0', [p, [p[0]+yon*28, p[1]-30]], {kat:3}))); });
+      o.push(I('dugum', '#8e6cc9', [ust, [ust[0]+8, ust[1]-24]], {kat:3})); });
+    o.push(I('saten', '#f29ab8', [[455,650],[545,650],[545,690],[455,690]], {aci:90}));
+    o.push(I('papatya', '#f29ab8', [[470,670],[400,620]], {kat:6})); o.push(I('papatya', '#f29ab8', [[530,670],[600,620]], {kat:6}));
+    o.push(I('sap', '#f29ab8', bez([490,690],[470,750],[430,790]), {kat:6})); o.push(I('sap', '#f29ab8', bez([510,690],[530,750],[570,790]), {kat:6}));
+    return o; })() },
+  { k:'kalp', ad:L('Çiçekli kalp','Floral heart'), kumas:'pembe', zorluk:L('Orta','Medium'), ciz:(() => { const o = []; const yol = kalpYol(500, 470, 300);
+    o.push(I('zincir', '#d8313f', [...yol, yol[0], yol[1]], {boy:24}));
+    const q = yenidenOrnekle([...yol, yol[0]], 95);
+    q.forEach((p, i) => { const r = [-1,1][i%2]; if (i % 3 === 0) o.push(I('cicek', ['#ffffff','#f7d56b','#c9a5f0'][(i/3)%3], [p, [p[0]+56, p[1]-8]], {kat:3, orta: '#f2b43a'}));
+      else o.push(I('papatya', '#6a9a48', [p, [p[0]+r*38, p[1]-34]], {kat:3})); });
+    return o; })() },
+  { k:'mantar', ad:L('Mantar','Mushroom'), kumas:'adacayi', zorluk:L('Orta','Medium'), ciz:(() => { const o = [];
+    o.push(I('saten', '#f5ead2', [[440,560],[560,560],[575,760],[425,760]], {aci:90}));
+    o.push(I('uzunkisa', '#d8313f', [...elips(500,560,210,170,0,40,Math.PI,Math.PI*2)], {aci:90, boy:24}));
+    o.push(I('geri', '#8e2a3c', [...elips(500,560,210,170,0,40,Math.PI,Math.PI*2), [290,560]], {boy:18, kat:2}));
+    o.push(I('dugum', '#ffffff', [[430,460],[520,430],[590,500],[400,530],[480,520],[560,450],[620,540],[370,480]], {kat:6}));
+    o.push(I('saten', '#ffffff', elips(445,470,24,18,0.3,20), {aci:30})); o.push(I('saten', '#ffffff', elips(560,500,28,20,-0.2,20), {aci:150}));
+    for (let i=0;i<9;i++) { const x = 330 + i*42; o.push(I('y', i%2 ? '#6a9a48' : '#3f6b3a', [[x, 760], [x+4, 812]], {kat:3})); }
+    return o; })() },
+  { k:'gece', ad:L('Ay ve yıldızlar','Moon & stars'), kumas:'lacivert', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    const ay = [...elips(470,470,190,190,0,40,Math.PI*0.35,Math.PI*1.65), ...elips(560,470,150,150,0,40,Math.PI*1.45,Math.PI*0.55).reverse()];
+    o.push(I('saten', '#f7d56b', ay, {aci:0}));
+    const yildiz = (x,y,r) => [0,1,2,3].forEach(k => { const a = k*Math.PI/4; o.push(I('geri', '#f5ead2', [[x-Math.cos(a)*r, y-Math.sin(a)*r],[x+Math.cos(a)*r, y+Math.sin(a)*r]], {boy:r*2, kat:2})); });
+    yildiz(700,300,30); yildiz(640,640,22); yildiz(330,250,18); yildiz(760,520,16);
+    o.push(I('dugum', '#f5ead2', [[600,220],[780,400],[300,700],[700,760],[420,800],[250,420],[820,640]], {kat:2}));
+    o.push(I('teyel', '#9fcdee', bez([180,600],[330,560],[420,640]), {boy:20, kat:2}));
+    return o; })() },
+  { k:'limon', ad:L('Limon dilimi','Lemon slice'), kumas:'beyaz', zorluk:L('Orta','Medium'), ciz:(() => { const o = [];
+    o.push(I('saten', '#f2b43a', elips(500,500,250,250,0,64), {aci:0}));
+    o.push(I('saten', '#fbfaf6', elips(500,500,222,222,0,64), {aci:0}));
+    for (let k=0;k<8;k++){ const a0 = k*Math.PI/4 + 0.06, a1 = (k+1)*Math.PI/4 - 0.06;
+      o.push(I('saten', '#f7d56b', [[500+Math.cos((a0+a1)/2)*22, 500+Math.sin((a0+a1)/2)*22], ...elips(500,500,200,200,0,10,a0,a1)], {aci: ((a0+a1)/2)*180/Math.PI})); }
+    o.push(I('dugum', '#ffffff', [[500,500]], {kat:6}));
+    [[600,380],[400,600],[380,420],[610,610]].forEach(([x,y]) => o.push(I('dugum', '#f5ead2', [[x,y]], {kat:2})));
+    return o; })() },
+  { k:'kaktus', ad:L('Kaktüs','Cactus'), kumas:'krem', zorluk:L('Orta','Medium'), ciz:(() => { const o = [];
+    o.push(I('uzunkisa', '#6a9a48', elips(500,450,95,210,0,40), {aci:90, boy:22}));
+    o.push(I('uzunkisa', '#6a9a48', elips(370,450,45,85,-0.3,30), {aci:70, boy:20})); o.push(I('uzunkisa', '#6a9a48', elips(630,400,45,85,0.3,30), {aci:110, boy:20}));
+    [450,500,550].forEach(x => o.push(I('teyel', '#3f6b3a', bez([x,270],[x+(x-500)*0.3,450],[x,640]), {boy:24, kat:2})));
+    o.push(I('tohum', '#f5ead2', elips(500,450,80,190,0,30), {boy:44, kat:2, t:9}));
+    o.push(I('saten', '#c7663f', [[390,650],[610,650],[580,830],[420,830]], {aci:0}));
+    o.push(I('saten', '#a8502f', [[370,640],[630,640],[630,690],[370,690]], {aci:90}));
+    o.push(I('cicek', '#f29ab8', [[500,250],[545,240]], {kat:3}));
+    return o; })() },
+  { k:'ari', ad:L('Arı','Bee'), kumas:'pembe', zorluk:L('Orta','Medium'), ciz:(() => { const o = [];
+    o.push(I('papatya', '#ffffff', [[470,450],[390,330]], {kat:6})); o.push(I('papatya', '#ffffff', [[520,440],[580,320]], {kat:6}));
+    o.push(I('geri', '#9fcdee', halka([470,450],[390,330],38,24), {boy:16, kat:2})); o.push(I('geri', '#9fcdee', halka([520,440],[580,320],38,24), {boy:16, kat:2}));
+    const govde = elips(500,520,150,105,0,48);
+    for (let k=0;k<5;k++){ const x0 = 350 + k*60, x1 = x0 + 60; const parca = govde.filter(p => p[0] >= x0-1 && p[0] <= x1+1);
+      const ust = parca.filter(p => p[1] <= 520).sort((a,b)=>a[0]-b[0]), alt = parca.filter(p => p[1] > 520).sort((a,b)=>b[0]-a[0]);
+      const y0 = Math.sqrt(Math.max(0, 1-((x0-500)/150)**2))*105, y1 = Math.sqrt(Math.max(0, 1-((x1-500)/150)**2))*105;
+      o.push(I('saten', k%2 ? '#2a2527' : '#f2b43a', [[x0,520-y0], ...ust, [x1,520-y1], [x1,520+y1], ...alt, [x0,520+y0]], {aci:90})); }
+    o.push(I('saten', '#2a2527', elips(660,500,58,55,0,30), {aci:0}));
+    o.push(I('dugum', '#ffffff', [[675,485]], {kat:3})); o.push(I('geri', '#2a2527', [[350,520],[318,520]], {boy:14}));
+    o.push(I('sap', '#2a2527', bez([670,450],[690,400],[720,385]), {kat:2})); o.push(I('dugum', '#2a2527', [[720,385]], {kat:3}));
+    o.push(I('teyel', '#8e2a3c', bez([300,540],[200,640],[300,700]), {boy:22, kat:2})); o.push(I('teyel', '#8e2a3c', bez([300,700],[400,760],[250,800]), {boy:22, kat:2}));
+    return o; })() },
+  { k:'egrelti', ad:L('Eğrelti dalları','Fern sprigs'), kumas:'keten', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    [[bez([500,850],[480,520],[430,180]), '#3f6b3a'], [bez([500,850],[600,600],[720,330]), '#6a9a48'], [bez([500,850],[380,640],[280,390]), '#a8c97a']].forEach(([y, r]) => {
+      o.push(I('sap', r, y, {boy:20, kat:2}));
+      const q = yenidenOrnekle(y, 34).reverse(); q.forEach((p, i) => { if (i < 1 || i > q.length - 4) return; const b = q[i+1], d = uz(p,b)||1, boy = 22 + Math.min(i, 8)*4;
+        o.push(I('y', r, [p, [p[0]+(b[0]-p[0])/d*boy, p[1]+(b[1]-p[1])/d*boy]], {kat:3})); }); });
+    return o; })() },
+  { k:'daglar', ad:L('Dağ manzarası','Mountains'), kumas:'krem', zorluk:L('Orta','Medium'), ciz:(() => { const o = [];
+    o.push(I('saten', '#f08a3c', elips(640,330,60,60,0,36), {aci:0}));
+    o.push(I('uzunkisa', '#5b8fd9', [[160,700],[360,360],[470,560],[560,440],[800,700]], {aci:90, boy:26}));
+    o.push(I('saten', '#ffffff', [[300,460],[360,360],[420,460],[390,440],[360,470],[330,440]], {aci:90}));
+    o.push(I('geri', '#2f4f8f', [[160,700],[360,360],[470,560],[560,440],[800,700]], {boy:20}));
+    o.push(I('zincir', '#9fcdee', [...bez([250,300],[330,250],[400,300])], {boy:20})); o.push(I('zincir', '#9fcdee', [...bez([700,230],[760,190],[820,240])], {boy:20}));
+    o.push(I('y', '#2a2527', [[480,260],[480,280]], {kat:2})); o.push(I('y', '#2a2527', [[530,230],[530,248]], {kat:2}));
+    [720, 760, 800].forEach((y, i) => o.push(I('teyel', ['#6a9a48','#3f6b3a','#a8c97a'][i], [[150+i*20, y],[850-i*20, y]], {boy:24})));
+    return o; })() },
+  { k:'lale', ad:L('Laleler','Tulips'), kumas:'beyaz', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    [[360,'#d8313f'],[500,'#e0598b'],[640,'#f2b43a']].forEach(([x, r], i) => { const y = 330 + (i===1 ? -40 : 30);
+      o.push(I('sap', '#3f6b3a', bez([x, y+80],[x+(i-1)*-20, y+300],[500, 840]), {kat:3}));
+      o.push(I('saten', '#6a9a48', [[x+(i-1)*-10, y+340], [x-60+(i-1)*-10, y+220], [x-20+(i-1)*-10, y+320]], {aci:60}));
+      o.push(I('saten', r, [[x-55,y],[x-30,y+90],[x,y+100],[x-8,y+25]], {aci:70}));
+      o.push(I('saten', r, [[x+55,y],[x+30,y+90],[x,y+100],[x+8,y+25]], {aci:110}));
+      o.push(I('saten', ton(r,1.15).replace(/rgb\((\d+),(\d+),(\d+)\)/, (m,a,b,c) => '#'+[a,b,c].map(v=>(+v).toString(16).padStart(2,'0')).join('')), [[x,y-20],[x+22,y+40],[x,y+92],[x-22,y+40]], {aci:90}));
+      o.push(I('geri', ton(r,0.7).replace(/rgb\((\d+),(\d+),(\d+)\)/, (m,a,b,c) => '#'+[a,b,c].map(v=>(+v).toString(16).padStart(2,'0')).join('')), [[x-55,y],[x-30,y+90],[x,y+100],[x+30,y+90],[x+55,y]], {kat:2, boy:18})); });
+    o.push(I('zincir', '#9fcdee', bez([400,850],[500,800],[600,850]), {boy:20}));
+    return o; })() },
+  { k:'gokkusagi', ad:L('Gökkuşağı','Rainbow'), kumas:'beyaz', zorluk:L('Kolay','Easy'), ciz:(() => { const o = [];
+    ['#d8313f','#f08a3c','#f7d56b','#6a9a48','#5b8fd9','#8e6cc9'].forEach((r, i) => o.push(I('zincir', r, elips(500,640,300-i*24,300-i*24,0,40,Math.PI,Math.PI*2), {boy:22})));
+    [[220,650],[780,650]].forEach(([x,y]) => { [[0,0,52],[-48,12,38],[48,12,38],[20,-30,34]].forEach(([dx,dy,r]) => o.push(I('saten', '#ffffff', elips(x+dx, y+dy, r, r*0.85, 0, 28), {aci:0})));
+      o.push(I('geri', '#9fcdee', [[x-86,y+50],[x+86,y+50]], {boy:20, kat:2})); });
+    o.push(I('dugum', '#f7d56b', [[500,250],[380,230],[620,230]], {kat:3}));
+    return o; })() },
+];
+
+// ================================================================ ÇİZİM MODU
+function cizimKur() {
+  const grupHtml = g => `<div class="tur-baslik">${GRUP_ADI[g]}</div>` + Object.entries(IGNELER).filter(([,v]) => v.grup === g)
+    .map(([k, v]) => `<button data-igne="${k}"><canvas data-simge="${k}"></canvas><span>${v.ad}</span></button>`).join('');
+  document.getElementById('kok').innerHTML = `
+  <div class="cizim">
+    <div class="kart arac">
+      <div class="grup"><b>${L('İğne türü', 'Stitch')}</b><div class="igneler">${grupHtml('cizgi')}${grupHtml('damga')}${grupHtml('dolgu')}</div></div>
+      <div class="grup"><b>${L('İplik rengi', 'Thread colour')}</b><div class="renkler" id="renkler"></div>
+        <div class="renk-ad"><input type="color" id="ozelRenk" value="#e0598b" title="${L('Kendi rengin', 'Custom colour')}"><span id="secRenkAd"></span></div></div>
+      <div class="grup"><b>${L('Ayarlar', 'Settings')}</b><div class="ayar">
+        <span>${L('Kat', 'Strands')}</span><select id="kat"><option value="2">2</option><option value="3" selected>3</option><option value="6">6</option></select><span></span>
+        <span>${L('İğne boyu', 'Length')}</span><input type="range" id="boy" min="12" max="40" value="22"><output id="boyD">22</output>
+        <span>${L('Dolgu yönü', 'Fill angle')}</span><input type="range" id="aci" min="0" max="175" step="5" value="45"><output id="aciD">45°</output>
+        <span>${L('Kumaş', 'Fabric')}</span><select id="kumas">${Object.entries(KUMASLAR).map(([k,[,ad]]) => `<option value="${k}">${ad}</option>`).join('')}</select><span></span></div></div>
+      <div class="grup"><div class="sira"><button id="geri" title="Ctrl+Z">↶ ${L('Geri', 'Undo')}</button><button id="ileri" title="Ctrl+Y">↷ ${L('İleri', 'Redo')}</button></div>
+        <div class="sira" style="margin-top:6px"><button id="sil">⌫ ${L('Silgi', 'Eraser')}</button><button id="temizle">🧽 ${L('Temizle', 'Clear')}</button></div></div>
+      <div class="grup"><b>${L('Deseni dönüştür', 'Transform design')}</b><div class="donustur">
+        <button data-d="buyut">⤢ ${L('Büyüt', 'Enlarge')}</button><button data-d="kucult">⤡ ${L('Küçült', 'Shrink')}</button>
+        <button data-d="sol">⟲ ${L('Sola döndür', 'Rotate left')}</button><button data-d="sag">⟳ ${L('Sağa döndür', 'Rotate right')}</button>
+        <button data-d="yatay">⇋ ${L('Yatay çevir', 'Flip horizontal')}</button><button data-d="dikey">⇅ ${L('Dikey çevir', 'Flip vertical')}</button></div>
+        <div class="oklar"><span class="bos"></span><button data-k="0,-1" title="${L('Yukarı kaydır', 'Move up')}">↑</button><span class="bos"></span>
+          <button data-k="-1,0" title="${L('Sola kaydır', 'Move left')}">←</button><button id="ortala" title="${L('Kasnağın ortasına al', 'Centre in hoop')}">◎</button><button data-k="1,0" title="${L('Sağa kaydır', 'Move right')}">→</button>
+          <span class="bos"></span><button data-k="0,1" title="${L('Aşağı kaydır', 'Move down')}">↓</button><span class="bos"></span></div></div>
+    </div>
+    <div class="kart sahne-kap">
+      <div class="ust-cubuk"><div class="anahtar"><button id="gNakis" class="aktif">🧵 ${L('Nakış görünümü', 'Stitched view')}</button><button id="gDesen">✎ ${L('Desen çizgisi', 'Pattern lines')}</button></div>
+        <span class="bosluk"></span><span class="ipucu" id="sayac"></span>
+        <span class="yakinlik"><button id="uzak" title="${L('Uzaklaştır', 'Zoom out')}">−</button><b id="yakinD">100%</b><button id="yakin" title="${L('Yakınlaştır', 'Zoom in')}">+</button><button id="sigdir" title="${L('Ekrana sığdır', 'Fit to screen')}">⛶</button></span></div>
+      <div class="sahne"><canvas id="tuval"></canvas></div>
+      <div class="rehber"><canvas id="rehberSimge"></canvas><div id="rehberMetin"></div></div>
+    </div>
+    <div class="kart yan">
+      <div><h3>${L('İplik listesi', 'Thread list')}</h3><div class="liste" id="liste"></div></div>
+      <p class="ipucu">${L('Uzunluklar 15 cm kasnak için ön ve arka yüzle birlikte yapılmış bir tahmindir; biraz pay bırak.', 'Lengths are estimates for a 15 cm hoop, front and back included; allow a little extra.')}</p>
+      <div class="indir"><h3>${L('Dışa aktar', 'Export')}</h3>
+        <button id="pngNakis">🖼️ ${L('Nakış görseli (PNG)', 'Stitched image (PNG)')}</button>
+        <button id="pngDesen">✎ ${L('Aktarım deseni + iğne listesi (PNG)', 'Transfer pattern + stitch list (PNG)')}</button>
+        <button id="jsonKaydet">💾 ${L('Çizimi kaydet (.json)', 'Save drawing (.json)')}</button>
+        <button id="jsonAc">📂 ${L('Kayıtlı çizimi aç', 'Open saved drawing')}</button><input type="file" id="dosya" accept=".json,application/json" hidden></div>
+    </div>
+  </div>`;
+
+  let ciz = [], tur = 'sap', renk = '#e0598b', gorunum = 'nakis', kumas = 'keten', silgi = false, kayitZaman;
+  const geriY = [], ileriY = [], $ = id => document.getElementById(id);
+  const tuval = $('tuval'), ctx = tuval.getContext('2d');
+  const kayit = depo.al('loopify_nakis'), ac = depo.al('loopify_nakis_ac');
+  if (kayit && Array.isArray(kayit.ciz)) { ciz = kayit.ciz; kumas = kayit.kumas || kumas; }
+  if (ac && (!kayit || (ac.t||0) > (kayit.t||0))) { ciz = ac.ciz; kumas = ac.kumas || kumas; }
+
+  let su = null;                                       // çizilmekte olan iğne
+  let yakinlik = 1;
+  function boyutla() { const sh = tuval.parentElement, baz = Math.min(620, Math.max(260, (sh.clientWidth || 640) - 32));
+    tuval.style.width = Math.round(baz * yakinlik) + 'px'; $('yakinD').textContent = Math.round(yakinlik * 100) + '%';
+    const dpr = window.devicePixelRatio || 1, S = Math.round(baz * yakinlik * dpr); if (tuval.width !== S) { tuval.width = tuval.height = S; } }
+  function yakinlas(z, merkez = true) { const sh = tuval.parentElement, eski = yakinlik, ox = sh.scrollLeft + sh.clientWidth/2, oy = sh.scrollTop + sh.clientHeight/2;
+    yakinlik = Math.max(0.6, Math.min(3, Math.round(z * 100) / 100)); ciz_();
+    if (merkez) { const k = yakinlik / eski; sh.scrollLeft = ox * k - sh.clientWidth/2; sh.scrollTop = oy * k - sh.clientHeight/2; } }
+  function ciz_() { boyutla(); sahneCiz(ctx, tuval.width, ciz, kumas, gorunum, su ? (c => { (gorunum === 'desen' ? desenCiz : igneCiz)(c, su);
+      if (IGNELER[su.tur].grup === 'dolgu') { c.strokeStyle = 'rgba(224,89,139,.9)'; c.lineWidth = 2.5; c.setLineDash([8,6]); c.beginPath(); su.pts.forEach((q,i) => i ? c.lineTo(q[0],q[1]) : c.moveTo(q[0],q[1])); c.closePath(); c.stroke(); c.setLineDash([]); } }) : null);
+    $('liste').innerHTML = listeHtml(ciz); $('sayac').textContent = L(`${ciz.length} iğne parçası`, `${ciz.length} stitch elements`); }
+  function kaydet() { clearTimeout(kayitZaman); kayitZaman = setTimeout(() => depo.koy('loopify_nakis', {ciz, kumas, t: Date.now()}), 300); }
+  function gecmis() { geriY.push(JSON.stringify(ciz)); if (geriY.length > 80) geriY.shift(); ileriY.length = 0; }
+  const nokta = e => { const r = tuval.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.height * 1000]; };
+  const ayar = () => ({ kat: +$('kat').value, boy: +$('boy').value, aci: +$('aci').value });
+
+  function enYakin(p) {                                // silgi: tıklanan noktadaki en üstteki iğne
+    for (let i = ciz.length-1; i >= 0; i--) { const s = ciz[i], g = IGNELER[s.tur].grup;
+      if (g === 'dolgu' && icinde(p, s.pts)) return i;
+      const q = g === 'cizgi' ? yenidenOrnekle(s.pts, 8) : s.tur === 'cicek' ? [s.pts[0]] : s.pts;
+      const sinir = s.tur === 'cicek' ? uz(s.pts[0], s.pts[1]) + 10 : 16;
+      if (q.some(a => uz(a, p) < sinir)) return i; }
+    return -1;
+  }
+  tuval.addEventListener('contextmenu', e => e.preventDefault());
+  tuval.addEventListener('pointerdown', e => { const p = nokta(e); tuval.setPointerCapture(e.pointerId);
+    if (silgi || e.button === 2) { const i = enYakin(p); if (i >= 0) { gecmis(); ciz.splice(i, 1); ciz_(); kaydet(); } return; }
+    if (uz(p, [MERKEZ, MERKEZ]) > YARICAP) return;
+    su = { tur, renk, ...ayar(), t: Math.floor(Math.random()*1e6), pts: IGNELER[tur].grup === 'damga' && tur !== 'dugum' ? [p, p] : [p] }; ciz_(); });
+  tuval.addEventListener('pointermove', e => { if (!su) return; const p = nokta(e);
+    if (IGNELER[su.tur].grup === 'damga' && su.tur !== 'dugum') su.pts[1] = p;
+    else { const son = su.pts[su.pts.length-1]; if (uz(son, p) > (su.tur === 'dugum' ? (KAT_EN[su.kat]||6)*2.6 : 4)) su.pts.push(p); }
+    ciz_(); });
+  const bitir = () => { if (!su) return; const s = su; su = null; const g = IGNELER[s.tur].grup;
+    if (g === 'cizgi') { if (s.pts.length < 2) { ciz_(); return; } s.pts = yumusat(s.pts, 1).map(q => q.map(v => Math.round(v*10)/10)); }
+    if (g === 'dolgu') { if (s.pts.length < 4) { ciz_(); return; } s.pts = yenidenOrnekle([...s.pts, s.pts[0]], 6).map(q => q.map(v => Math.round(v*10)/10)); }
+    if (g === 'damga' && s.tur !== 'dugum') { const min = s.tur === 'cicek' ? 18 : 14; if (uz(s.pts[0], s.pts[1]) < min) {
+      const v = s.tur === 'y' ? [0, 30] : s.tur === 'cicek' ? [42, 0] : [0, -34]; s.pts[1] = [s.pts[0][0]+v[0], s.pts[0][1]+v[1]]; } }
+    gecmis(); ciz.push(s); ciz_(); kaydet(); };
+  tuval.addEventListener('pointerup', bitir); tuval.addEventListener('pointercancel', bitir);
+
+  function rehber() { const v = IGNELER[tur]; igneSimgesi($('rehberSimge'), tur, renk);
+    $('rehberMetin').innerHTML = `<b>${v.ad}</b> — ${v.nasil}`; }
+  function igneSec(k) { tur = k; silgi = false; $('sil').classList.remove('aktif');
+    document.querySelectorAll('[data-igne]').forEach(b => b.classList.toggle('aktif', b.dataset.igne === k)); rehber(); }
+  function renkSec(h) { renk = h; document.querySelectorAll('.renk').forEach(b => b.classList.toggle('secili', b.dataset.h === h)); $('secRenkAd').textContent = renkAdi(h);
+    document.querySelectorAll('[data-simge]').forEach(c => igneSimgesi(c, c.dataset.simge, h)); rehber(); }
+  $('renkler').innerHTML = RENKLER.map(r => `<button class="renk" data-h="${r.hex}" title="${r.ad}" style="background:${r.hex}"></button>`).join('');
+  document.querySelectorAll('.renk').forEach(b => b.onclick = () => renkSec(b.dataset.h));
+  $('ozelRenk').oninput = e => renkSec(e.target.value);
+  document.querySelectorAll('[data-igne]').forEach(b => b.onclick = () => igneSec(b.dataset.igne));
+  $('boy').oninput = e => $('boyD').textContent = e.target.value;
+  $('aci').oninput = e => $('aciD').textContent = e.target.value + '°';
+  $('kumas').value = kumas; $('kumas').onchange = e => { kumas = e.target.value; ciz_(); kaydet(); };
+  $('gNakis').onclick = () => { gorunum = 'nakis'; $('gNakis').classList.add('aktif'); $('gDesen').classList.remove('aktif'); ciz_(); };
+  $('gDesen').onclick = () => { gorunum = 'desen'; $('gDesen').classList.add('aktif'); $('gNakis').classList.remove('aktif'); ciz_(); };
+  $('sil').onclick = () => { silgi = !silgi; $('sil').classList.toggle('aktif', silgi); if (silgi) bildir(L('Silmek istediğin iğneye tıkla', 'Click a stitch to remove it')); };
+  const geriAl = () => { if (!geriY.length) return; ileriY.push(JSON.stringify(ciz)); ciz = JSON.parse(geriY.pop()); ciz_(); kaydet(); };
+  const ileriAl = () => { if (!ileriY.length) return; geriY.push(JSON.stringify(ciz)); ciz = JSON.parse(ileriY.pop()); ciz_(); kaydet(); };
+  $('geri').onclick = geriAl; $('ileri').onclick = ileriAl;
+  window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.ctrlKey||e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? ileriAl() : geriAl(); }
+    if ((e.ctrlKey||e.metaKey) && k === 'y') { e.preventDefault(); ileriAl(); } });
+  $('yakin').onclick = () => yakinlas(yakinlik * 1.25); $('uzak').onclick = () => yakinlas(yakinlik / 1.25); $('sigdir').onclick = () => yakinlas(1);
+  tuval.parentElement.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); yakinlas(yakinlik * (e.deltaY < 0 ? 1.1 : 1/1.1)); }, {passive:false});
+  // ---- deseni dönüştür: bütün iğnelerin noktalarına uygulanır (merkez: desenin ortası)
+  function desenMerkezi() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ciz.forEach(s => s.pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }));
+    return [(x0+x1)/2, (y0+y1)/2]; }
+  function uygulaDonusum(f, aciF) {
+    if (!ciz.length) { bildir(L('Önce kasnağa bir şeyler çiz', 'Stitch something first')); return; }
+    const yeni = ciz.map(s => ({...s, pts: s.pts.map(p => f(p).map(v => Math.round(v*10)/10)), aci: IGNELER[s.tur].grup === 'dolgu' ? aciF(s.aci ?? 45) : s.aci}));
+    const tasma = yeni.some(s => s.pts.some(p => uz(p, [MERKEZ, MERKEZ]) > YARICAP + 2));
+    if (tasma) { bildir(L('Desen kasnağa sığmıyor', 'The design would not fit in the hoop')); return; }
+    gecmis(); ciz = yeni; ciz_(); kaydet(); }
+  const aciNorm = a => ((a % 180) + 180) % 180;
+  function donustur(t) { const [cx, cy] = desenMerkezi();
+    if (t === 'buyut' || t === 'kucult') { const k = t === 'buyut' ? 1.2 : 1/1.2; uygulaDonusum(([x, y]) => [cx + (x-cx)*k, cy + (y-cy)*k], a => a); }
+    else if (t === 'sag') uygulaDonusum(([x, y]) => [cx - (y-cy), cy + (x-cx)], a => aciNorm(a + 90));
+    else if (t === 'sol') uygulaDonusum(([x, y]) => [cx + (y-cy), cy - (x-cx)], a => aciNorm(a - 90));
+    else if (t === 'yatay') uygulaDonusum(([x, y]) => [2*cx - x, y], a => aciNorm(180 - a));
+    else if (t === 'dikey') uygulaDonusum(([x, y]) => [x, 2*cy - y], a => aciNorm(180 - a)); }
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => donustur(b.dataset.d));
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.k.split(',').map(Number); uygulaDonusum(([x, y]) => [x + dx*20, y + dy*20], a => a); });
+  $('ortala').onclick = () => { const [cx, cy] = desenMerkezi(); uygulaDonusum(([x, y]) => [x - cx + MERKEZ, y - cy + MERKEZ], a => a); };
+  $('temizle').onclick = () => { if (!ciz.length) return; gecmis(); ciz = []; ciz_(); kaydet(); bildir(L('Kasnak temizlendi. Geri almak için ↶', 'Hoop cleared. Press ↶ to undo')); };
+  $('pngNakis').onclick = () => { const c = document.createElement('canvas'); c.width = c.height = 1400; sahneCiz(c.getContext('2d'), 1400, ciz, kumas, 'nakis'); indir(c, 'loopify_nakis.png'); };
+  $('pngDesen').onclick = () => indir(desenPng(ciz, kumas, L('Nakış deseni', 'Embroidery pattern')), 'loopify_nakis_desen.png');
+  $('jsonKaydet').onclick = () => indir(new Blob([JSON.stringify({ciz, kumas})], {type:'application/json'}), 'loopify_nakis.json');
+  $('jsonAc').onclick = () => $('dosya').click();
+  $('dosya').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t);
+    if (!Array.isArray(d.ciz) || d.ciz.some(s => !IGNELER[s.tur] || !Array.isArray(s.pts))) throw 0; gecmis(); ciz = d.ciz; kumas = d.kumas || 'keten'; $('kumas').value = kumas; ciz_(); kaydet();
+    bildir(L('Çizim açıldı', 'Drawing opened')); } catch (_) { bildir(L('Bu dosya bir Loopify nakış çizimi değil', 'This is not a Loopify embroidery drawing')); } }); e.target.value = ''; };
+  window.addEventListener('storage', e => { if (e.key === 'loopify_nakis_ac' && e.newValue) { try { const d = JSON.parse(e.newValue); gecmis(); ciz = d.ciz; kumas = d.kumas || kumas;
+    $('kumas').value = kumas; ciz_(); kaydet(); bildir(L('Hazır desen kasnağa yerleştirildi', 'Pattern placed in the hoop')); } catch (_) {} } });
+  window.addEventListener('storage', e => { if (e.key === 'loopify_nakis_igne' && e.newValue) { try { const d = JSON.parse(e.newValue); if (IGNELER[d.tur]) { igneSec(d.tur);
+    bildir(L(`${IGNELER[d.tur].ad} seçildi`, `${IGNELER[d.tur].ad} selected`)); } } catch (_) {} } });
+  window.addEventListener('resize', ciz_);
+  igneSec('sap'); renkSec(renk); requestAnimationFrame(ciz_);
+}
+
+// ================================================================ HAZIR DESENLER MODU
+function desenlerKur() {
+  const kok = document.getElementById('kok');
+  kok.innerHTML = `<div class="desenler-ust"><h3 style="margin:0">${L('Hazır nakış desenleri', 'Ready-made embroidery patterns')}</h3><span class="bosluk"></span>
+    <div class="anahtar"><button data-f="hepsi" class="aktif">${L('Hepsi', 'All')}</button><button data-f="${L('Kolay','Easy')}">${L('Kolay', 'Easy')}</button><button data-f="${L('Orta','Medium')}">${L('Orta', 'Medium')}</button></div></div>
+    <div class="izgara" id="izgara"></div>`;
+  const kartlar = HAZIR.map(d => {
+    const igneler = [...new Set(d.ciz.map(s => s.tur))], renkler = [...new Set(d.ciz.map(s => s.renk))];
+    const el = document.createElement('div'); el.className = 'kart desen'; el.dataset.z = d.zorluk;
+    el.innerHTML = `<div class="resim"><canvas></canvas></div><b>${d.ad}</b>
+      <div class="bilgi"><span class="etiket">${d.zorluk}</span>${igneler.slice(0,2).map(t => `<span class="etiket igne">${IGNELER[t].ad}</span>`).join('')}${igneler.length > 2 ? `<span>+${igneler.length-2}</span>` : ''}</div>
+      <div class="bilgi">${renkler.length} ${L('renk', 'colours')} · ${igneler.length} ${L('iğne türü', 'stitch types')}</div>
+      <div class="dugmeler"><button class="ac">✏️ ${L('Düzenle', 'Edit')}</button><button class="desenB">⬇️ ${L('Desen', 'Pattern')}</button></div>`;
+    const c = el.querySelector('canvas'); const S = Math.round(200 * (window.devicePixelRatio || 1)); c.width = c.height = S;
+    sahneCiz(c.getContext('2d'), S, d.ciz, d.kumas, 'nakis');
+    el.querySelector('.resim').onclick = () => modalAc(d);
+    el.querySelector('.ac').onclick = () => gonder(d);
+    el.querySelector('.desenB').onclick = () => indir(desenPng(d.ciz, d.kumas, d.ad), `loopify_${d.k}_desen.png`);
+    document.getElementById('izgara').appendChild(el); return el;
+  });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-f]').forEach(o => o.classList.toggle('aktif', o === b));
+    kartlar.forEach(k => k.style.display = (b.dataset.f === 'hepsi' || k.dataset.z === b.dataset.f) ? '' : 'none'); });
+  function gonder(d) {
+    const tamam = depo.koy('loopify_nakis_ac', { ciz: JSON.parse(JSON.stringify(d.ciz)), kumas: d.kumas, t: Date.now() });
+    bildir(tamam ? L(`"${d.ad}" hazır, “Desen çiz” sekmesine geç`, `"${d.ad}" is ready, switch to the “Design” tab`)
+                 : L('Tarayıcı aktarıma izin vermedi; deseni indirip kullanabilirsin', 'Your browser blocked the transfer; download the pattern instead'));
+  }
+  const modal = document.getElementById('modal'), $ = id => document.getElementById(id); let mD = null, mG = 'nakis';
+  $('mNakis').textContent = '🧵 ' + L('Nakış', 'Stitched'); $('mDesen').textContent = '✎ ' + L('Desen', 'Pattern');
+  $('mAc').textContent = '✏️ ' + L('Düzenle', 'Edit'); $('mIndir').textContent = '⬇️ ' + L('Deseni indir', 'Download pattern');
+  function modalCiz() { const c = $('mTuval'), S = 940; c.width = c.height = S; sahneCiz(c.getContext('2d'), S, mD.ciz, mD.kumas, mG);
+    $('mNakis').classList.toggle('aktif', mG === 'nakis'); $('mDesen').classList.toggle('aktif', mG === 'desen');
+    const turler = [...new Set(mD.ciz.map(s => s.tur))];
+    $('mListe').innerHTML = `<h3>${L('İplikler', 'Threads')}</h3><div class="liste">${listeHtml(mD.ciz)}</div>
+      <h3 style="margin-top:14px">${L('Kullanılan iğneler', 'Stitches used')}</h3>` + turler.map(t => `<p class="ipucu"><b>${IGNELER[t].ad}:</b> ${IGNELER[t].nasil}</p>`).join(''); }
+  function modalAc(d) { mD = d; mG = 'nakis'; $('mBaslik').textContent = d.ad; modal.classList.add('acik'); modalCiz(); }
+  $('mNakis').onclick = () => { mG = 'nakis'; modalCiz(); }; $('mDesen').onclick = () => { mG = 'desen'; modalCiz(); };
+  $('mAc').onclick = () => { gonder(mD); modal.classList.remove('acik'); };
+  $('mIndir').onclick = () => indir(desenPng(mD.ciz, mD.kumas, mD.ad), `loopify_${mD.k}_desen.png`);
+  $('mKapat').onclick = () => modal.classList.remove('acik');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('acik'); };
+}
+
+// ================================================================ İĞNE REHBERİ MODU
+const RB_W = 14, RB_R = '#e0598b';
+const sD = (a, b) => ({t:'duz', a, b}), sH = (a, b, g) => ({t:'halka', a, b, g}), sE = pts => ({t:'egri', pts}), sK = p => ({t:'dugum', p});
+const sI = (s) => ({t:'igne', s}), sS = (a, b, r) => ({t:'saten', a, b, r});
+const cik = (p, n) => ({p, n, tip:'cik'}), gir = (p, n) => ({p, n, tip:'gir'});
+const nX = (x, y=280) => [x, y];
+function elipsDikey(cx, cy, rx, ry, x) { const k = 1 - ((x-cx)/rx)**2; return k <= 0 ? null : [[x, cy - ry*Math.sqrt(k)], [x, cy + ry*Math.sqrt(k)]]; }
+const REHBER = {
+  teyel: { kat:'2–3', zorluk:L('Çok kolay','Very easy'), kullanim:L('Kesik çizgiler, kenar süsleri, hafif konturlar ve hızlı dolgular.','Dashed lines, borders, light outlines and quick fills.'),
+    ipucu:[L('İlmekler ve aralıklar aynı boyda olursa çizgi düzgün görünür.','Keep stitches and gaps the same length for a neat line.'), L('İkinci bir renkle aralıkları doldurursan iki renkli çizgi elde edersin.','Fill the gaps with a second colour for a two-tone line.')],
+    adim:[
+      { m:L('İpin ucunu düğümle. İğneyi kumaşın arkasından 1 noktasında öne çıkar.','Knot the thread. Bring the needle up from the back at 1.'), d:[], n:[cik(nX(160),1)], i:[nX(160),-55] },
+      { m:L('2 noktasından arkaya gir. İlk ilmek tamam.','Go down at 2. The first stitch is done.'), d:[sD(nX(160),nX(250))], n:[cik(nX(160),1), gir(nX(250),2)], i:[nX(250),-125] },
+      { m:L('Bir ilmek boyu boşluk bırakıp 3’ten çık, 4’ten gir.','Leave a stitch-length gap, come up at 3 and go down at 4.'), d:[sD(nX(160),nX(250)), sD(nX(340),nX(430))], n:[cik(nX(340),3), gir(nX(430),4)], i:[nX(430),-125] },
+      { m:L('Aynı ritimle devam et. Birkaç ilmeği iğneye dizip tek seferde de çekebilirsin.','Carry on in the same rhythm. You can load several stitches onto the needle at once.'), d:[160,340,520,700].map(x => sD(nX(x),nX(x+90))), n:[] } ] },
+  geri: { kat:'2–3', zorluk:L('Kolay','Easy'), kullanim:L('Konturlar, yazılar, ince ayrıntılar. Desenlerin çoğunda kullanılır.','Outlines, lettering and fine details; used in most patterns.'),
+    ipucu:[L('Eğrilerde ilmekleri kısalt, çizgi daha yumuşak kıvrılır.','Shorten stitches on curves so the line bends smoothly.'), L('Hep aynı deliğe geri girmek, çizgiyi kesintisiz yapar.','Always going back into the same hole keeps the line unbroken.')],
+    adim:[
+      { m:L('1 noktasında öne çık. Bu nokta çizginin başından bir ilmek ileride.','Come up at 1, one stitch-length ahead of the start of the line.'), d:[], n:[cik(nX(280),1)], i:[nX(280),-55] },
+      { m:L('Geriye, çizginin başındaki 2 noktasından gir.','Go back down at 2, the start of the line.'), d:[sD(nX(160),nX(280))], n:[cik(nX(280),1), gir(nX(160),2)], i:[nX(160),-125] },
+      { m:L('Bir ilmek ileride, 3’ten öne çık.','Come up one stitch-length ahead at 3.'), d:[sD(nX(160),nX(280))], n:[cik(nX(400),3)], i:[nX(400),-55] },
+      { m:L('Geri dönüp önceki ilmeğin bittiği delikten (4) gir.','Go back down into the hole where the previous stitch ended (4).'), d:[sD(nX(160),nX(280)), sD(nX(280),nX(400))], n:[cik(nX(400),3), gir(nX(280),4)], i:[nX(280),-125] },
+      { m:L('Böyle devam et: hep bir ilmek ileri çık, bir ilmek geri gir.','Repeat: come up one stitch ahead, go back down one stitch.'), d:[160,280,400,520,640].map(x => sD(nX(x),nX(x+120))), n:[] } ] },
+  yarma: { kat:'2–6', zorluk:L('Kolay','Easy'), kullanim:L('Pürüzsüz, dolgun çizgiler; saten dolgudan önce kenar için alt çizgi.','Smooth full lines; also the padded edge before satin stitch.'),
+    ipucu:[L('Çift sayıda kat (2, 4, 6) kullanırsan ipi tam ortadan yarmak kolaylaşır.','An even number of strands (2, 4, 6) makes it easy to split the thread in the middle.')],
+    adim:[
+      { m:L('1’den çık, 2’den gir: ilk ilmeği at.','Come up at 1 and go down at 2 for the first stitch.'), d:[sD(nX(160),nX(310))], n:[cik(nX(160),1), gir(nX(310),2)], i:[nX(310),-125] },
+      { m:L('3’te iğneyi ilk ilmeğin ortasından, ipliği ikiye yararak öne çıkar.','At 3 bring the needle up through the middle of the first stitch, splitting the thread.'), d:[sD(nX(160),nX(310))], n:[cik(nX(235),3)], i:[nX(235),-55] },
+      { m:L('4’ten gir. Yeni ilmek bir öncekinin içinden başlar.','Go down at 4. Each new stitch starts inside the previous one.'), d:[sD(nX(160),nX(310)), sD(nX(235),nX(385))], n:[cik(nX(235),3), gir(nX(385),4)], i:[nX(385),-125] },
+      { m:L('Aynı şekilde sürdür. Sonuç ince örgü gibi görünen düzgün bir çizgidir.','Continue the same way for a smooth line that looks finely braided.'), d:[sI({tur:'yarma', renk:RB_R, kat:12, boy:150, pts:[nX(160), nX(760)]})], n:[] } ] },
+  sap: { kat:'2–3', zorluk:L('Kolay','Easy'), kullanim:L('Saplar, dallar, kıvrımlı konturlar; burgulu ip görünümü.','Stems, branches and curving outlines with a twisted rope look.'),
+    ipucu:[L('İpi hep aynı tarafta (örneğin hep altta) tut; taraf değişirse burgu bozulur.','Always keep the thread on the same side (e.g. below); switching sides breaks the twist.'), L('Daha kalın bir sap için ilmekleri daha eğik at.','Angle the stitches more for a thicker stem.')],
+    adim:[
+      { m:L('1’den çık, 2’den gir ama ipi tamamen çekme.','Come up at 1, go down at 2, but don’t pull all the way.'), d:[sD(nX(160),nX(300))], n:[cik(nX(160),1), gir(nX(300),2)], i:[nX(300),-125] },
+      { m:L('İpi çizginin altında tutarak ilk ilmeğin ortasının hemen yanından (3) çık.','Keeping the thread below the line, come up at 3, just beside the middle of the first stitch.'), d:[sD(nX(160),nX(300))], n:[cik(nX(230,292),3)], i:[nX(230,292),-55] },
+      { m:L('4’ten gir. İlmekler yarı yarıya üst üste biner.','Go down at 4. Stitches overlap by half.'), d:[sD(nX(160),nX(300)), sD(nX(230,292),nX(370,268))], n:[cik(nX(230,292),3), gir(nX(370,268),4)], i:[nX(370,268),-125] },
+      { m:L('Hep aynı tarafla devam et. Burgulu bir ip çizgisi oluşur.','Keep going on the same side to build a twisted rope line.'), d:[sI({tur:'sap', renk:RB_R, kat:12, boy:70, pts:[nX(160), nX(780)]})], n:[] } ] },
+  zincir: { kat:'2–6', zorluk:L('Kolay','Easy'), kullanim:L('Kalın, dokulu konturlar; yan yana sıralarla alan doldurma.','Bold textured outlines; rows of it fill areas.'),
+    ipucu:[L('Halkaları aynı büyüklükte tutmak için ipi her seferinde aynı gerginlikte çek.','Pull with the same tension each time so the loops match.'), L('Zinciri bitirirken son halkanın ucuna küçük bir tutturma iğnesi at.','Finish the chain with a small tacking stitch over the last loop.')],
+    adim:[
+      { m:L('1’den öne çık.','Come up at 1.'), d:[], n:[cik(nX(200),1)], i:[nX(200),-55] },
+      { m:L('Aynı deliğe ya da hemen yanına (2) gir; ipi sonuna kadar çekme, bir halka bırak.','Go down in the same hole (2), leaving a loop on the front.'), d:[sH(nX(200),nX(330),46)], n:[cik(nX(200),1), gir(nX(206),2)], i:[nX(206),-125] },
+      { m:L('Halkanın içinden, bir ilmek ileride (3) çık ve halkayı nazikçe sık.','Come up inside the loop one stitch ahead (3) and gently snug the loop.'), d:[sH(nX(200),nX(300),26)], n:[cik(nX(300),3)], i:[nX(300),-55] },
+      { m:L('Yine aynı deliğe girip yeni halkayı oluştur. Her halka bir öncekini tutar.','Go down in the same hole again to start the next loop; each loop anchors the last.'), d:[sH(nX(200),nX(300),26), sH(nX(300),nX(400),26)], n:[gir(nX(306),4)], i:[nX(306),-125] },
+      { m:L('Sona gelince son halkanın dışına küçük bir tutturma iğnesi at.','At the end, tack the last loop down with a tiny stitch.'), d:[200,300,400,500,600].map(x => sH(nX(x),nX(x+100),26)).concat([sD(nX(700),nX(716))]), n:[] } ] },
+  papatya: { kat:'3–6', zorluk:L('Kolay','Easy'), kullanim:L('Yapraklar, taç yaprakları, damlalar ve küçük süslemeler.','Leaves, petals, raindrops and small details.'),
+    ipucu:[L('Tutturma iğnesini kısa tut; uzun olursa yaprak sivri görünür.','Keep the tacking stitch short; a long one makes the petal look pointed.')],
+    adim:[
+      { m:L('Yaprağın dibinde, 1’den öne çık.','Come up at 1, at the base of the petal.'), d:[], n:[cik([500,440],1)], i:[[500,440],-55] },
+      { m:L('Aynı deliğe (2) geri gir ve ipi tamamen çekmeden bir halka bırak.','Go back down at the same hole (2), leaving a loop.'), d:[sH([500,440],[500,150],80)], n:[cik([500,440],1), gir([508,440],2)], i:[[508,440],-125] },
+      { m:L('Yaprağın ucunda, halkanın içinden 3’ten çık ve halkayı sık.','Come up at 3, at the tip, inside the loop, and snug it.'), d:[sH([500,440],[500,170],62)], n:[cik([500,170],3)], i:[[500,170],-18] },
+      { m:L('Halkanın hemen dışından (4) gir. Küçük iğne halkayı yerinde tutar.','Go down just outside the loop (4); the tiny stitch holds it in place.'), d:[sI({tur:'papatya', renk:RB_R, kat:12, pts:[[500,440],[500,170]]})], n:[gir([500,146],4)], i:[[500,146],-162] } ] },
+  cicek: { kat:'3', zorluk:L('Kolay','Easy'), kullanim:L('Papatya ve küçük çiçek motifleri.','Daisies and small flower motifs.'),
+    ipucu:[L('Önce dört ana yönü (üst, alt, sağ, sol) at, sonra aralarını doldur; yapraklar eşit dağılır.','Work the four main directions first, then fill in between, so petals stay even.'), L('Ortaya farklı renkte 3–5 Fransız düğümü koy.','Add 3–5 French knots in a contrasting colour at the centre.')],
+    adim:[
+      { m:L('Merkezin biraz dışından başlayıp ilk papatya yaprağını at.','Start just outside the centre and make the first lazy-daisy petal.'), d:[sI({tur:'papatya', renk:RB_R, kat:12, pts:[[500,260],[500,90]]})], n:[] },
+      { m:L('Karşısına ve iki yanına birer yaprak daha ekle.','Add petals opposite and on both sides.'), d:[0,1,2,3].map(k => { const a = -Math.PI/2 + k*Math.PI/2; return sI({tur:'papatya', renk:RB_R, kat:12, pts:[[500+Math.cos(a)*30, 280+Math.sin(a)*30],[500+Math.cos(a)*180, 280+Math.sin(a)*180]]}); }), n:[] },
+      { m:L('Aradaki boşlukları da yapraklarla doldur.','Fill the gaps between them with more petals.'), d:[0,1,2,3,4,5,6,7].map(k => { const a = -Math.PI/2 + k*Math.PI/4; return sI({tur:'papatya', renk:RB_R, kat:12, pts:[[500+Math.cos(a)*30, 280+Math.sin(a)*30],[500+Math.cos(a)*180, 280+Math.sin(a)*180]]}); }), n:[] },
+      { m:L('Ortaya sarı Fransız düğümleri ekle.','Add yellow French knots in the centre.'), d:[sI({tur:'cicek', renk:RB_R, kat:12, orta:'#f2b43a', pts:[[500,280],[680,280]]})], n:[] } ] },
+  y: { kat:'2–3', zorluk:L('Kolay','Easy'), kullanim:L('Eğrelti yaprakları, çimen, kuşlar, kenar süsleri.','Fern leaves, grass, birds and borders.'),
+    ipucu:[L('Alt alta dizilen Y’ler eğrelti yaprağı, kuyruğu kısa tek V’ler uçan kuş olur.','Stacked Ys make a fern; single Vs with short tails become birds.')],
+    adim:[
+      { m:L('V’nin sol üst ucunda, 1’den çık.','Come up at 1, the top-left of the V.'), d:[], n:[cik([380,190],1)], i:[[380,190],-55] },
+      { m:L('Sağ üstte (2) gir; ipi çekme, aşağı sarkan gevşek bir V bırak.','Go down at 2, top-right, leaving a loose loop hanging down.'), d:[sE([[380,190],[430,300],[500,340],[570,300],[620,190]])], n:[cik([380,190],1), gir([620,190],2)], i:[[620,190],-125] },
+      { m:L('Ortada, gevşek ipin içinden (3) çık ve V’yi aşağı doğru ger.','Come up at 3 in the middle, inside the loop, and pull the V down.'), d:[sE([[380,190],[450,270],[500,310],[550,270],[620,190]])], n:[cik([500,310],3)], i:[[500,310],-55] },
+      { m:L('Aşağıda (4) gir. Bu kuyruk V’yi tutar; boyu istediğin kadar olabilir.','Go down at 4. This tail holds the V; make it as long as you like.'), d:[sE([[380,190],[450,270],[500,310],[550,270],[620,190]]), sD([500,310],[500,420])], n:[gir([500,420],4)], i:[[500,420],-125] } ] },
+  dugum: { kat:'2–6', zorluk:L('Orta','Medium'), kullanim:L('Gözler, çiçek ortaları, noktalar ve dokulu dolgular.','Eyes, flower centres, dots and textured fills.'),
+    ipucu:[L('Büyük düğüm için sarma sayısını değil, kat sayısını artır; çok sarmak düğümü dağıtır.','For a bigger knot, use more strands rather than more wraps.'), L('Aynı delikten geri girme, ip arkaya kaçar; bir lif yanından gir.','Don’t go back down the exact same hole or the knot slips through; go one fibre away.')],
+    adim:[
+      { m:L('1’den öne çık.','Come up at 1.'), d:[], n:[cik([440,330],1)], i:[[440,330],-55] },
+      { m:L('İğneyi ipin önüne yatır, ipi iğnenin etrafına 2 kez sar.','Lay the needle in front of the thread and wrap the thread around it twice.'), d:[sE([[440,330],[470,300],[500,262],[520,300],[540,262],[560,300],[580,262]])], n:[cik([440,330],1)], i:[[470,282],0] },
+      { m:L('İpi gergin tutarak iğnenin ucunu 1’in hemen yanına (2) sok.','Holding the thread taut, insert the needle right next to 1 (at 2).'), d:[sE([[440,330],[452,290],[462,262]])], n:[cik([440,330],1), gir([456,334],2)], i:[[456,334],-100] },
+      { m:L('İğneyi sarmaların içinden arkaya çek. Kabarık bir düğüm kalır.','Pull the needle through the wraps to the back, leaving a raised knot.'), d:[sK([448,330]), sK([570,280]), sK([620,360])], n:[] } ] },
+  saten: { kat:'2–3', zorluk:L('Orta','Medium'), kullanim:L('Küçük alanları parlak ve pürüzsüz doldurma: yapraklar, harfler, meyveler.','Smooth, glossy fills for small shapes: leaves, letters, fruit.'),
+    ipucu:[L('Uzun ilmekler sarkar; 1 cm’den geniş alanlarda uzun-kısa dolgu kullan.','Long stitches sag; use long & short for areas wider than about 1 cm.'), L('Kenarı önce yarma iğnesiyle çevirip üstünden geçersen kenar keskin ve kabarık olur.','Outlining in split stitch first gives a raised, crisp edge.')],
+    adim:[
+      { m:L('İstersen önce şeklin kenarını yarma iğnesiyle çevir.','Optionally outline the shape with split stitch first.'), d:[sI({tur:'yarma', renk:RB_R, kat:3, boy:16, pts:elips(500,290,220,130,0,60)})], n:[] },
+      { m:L('Ortadan başla: bir kenardan (1) çık, tam karşı kenardan (2) gir.','Start in the middle: come up at one edge (1), go down at the opposite edge (2).'), d:[sI({tur:'yarma', renk:RB_R, kat:3, boy:16, pts:elips(500,290,220,130,0,60)}), sS(...elipsDikey(500,290,224,134,500), 1)], n:[cik(elipsDikey(500,290,224,134,500)[1],1), gir(elipsDikey(500,290,224,134,500)[0],2)], i:[elipsDikey(500,290,224,134,500)[0],-125] },
+      { m:L('1’in hemen yanından çık, karşıdan gir. İlmekler paralel ve birbirine değecek kadar sık olsun.','Come up right next to 1 and go down opposite. Keep stitches parallel and touching.'), d:[sI({tur:'yarma', renk:RB_R, kat:3, boy:16, pts:elips(500,290,220,130,0,60)})].concat([0,1,2,3,4,5,6,7].map(k => sS(...elipsDikey(500,290,224,134,500+k*11), 1))), n:[] },
+      { m:L('Bir yarıyı bitirince ortaya dön ve öbür yarıyı doldur.','Finish one half, then return to the middle and fill the other.'), d:[sI({tur:'saten', renk:RB_R, kat:6, aci:90, pts:elips(500,290,224,134,0,60)})], n:[] } ] },
+  uzunkisa: { kat:'1–2', zorluk:L('Zor','Hard'), kullanim:L('Büyük alanlar, gölgeli çiçekler, renk geçişleri (iğne resmi).','Large areas, shaded petals and colour blending (needle painting).'),
+    ipucu:[L('İlmeklerin yönü şeklin büyüme yönünü izlemeli (örneğin taç yaprağında uca doğru).','Stitch direction should follow the shape, e.g. towards a petal’s tip.'), L('Komşu tonlar seç; çok farklı renkler çizgili görünür.','Use neighbouring shades; very different colours look stripy.')],
+    adim:[
+      { m:L('Kenar sırası: kenardan içeri sırayla bir uzun, bir kısa ilmek at.','First row: work alternating long and short stitches in from the edge.'), d:Array.from({length:28}, (_, k) => sS([330+k*13, 150], [330+k*13, 150 + (k%2 ? 52 : 92)], 0)), n:[] },
+      { m:L('İkinci sıra: hep uzun ilmekler. Her biri üstteki ilmeğin ucunu yararak başlar.','Second row: all long stitches, each splitting the end of the stitch above.'), d:Array.from({length:28}, (_, k) => sS([330+k*13, 150], [330+k*13, 150 + (k%2 ? 52 : 92)], 0)).concat(Array.from({length:28}, (_, k) => sS([330+k*13, 150 + (k%2 ? 40 : 80)], [330+k*13, 150 + (k%2 ? 40 : 80) + 92], 1))), n:[] },
+      { m:L('Sonraki sıralarda bir ton açarak devam et. Renk yumuşakça geçer.','Continue with a lighter shade on each row for a soft blend.'), d:Array.from({length:28}, (_, k) => sS([330+k*13, 150], [330+k*13, 150 + (k%2 ? 52 : 92)], 0)).concat(Array.from({length:28}, (_, k) => sS([330+k*13, 150 + (k%2 ? 40 : 80)], [330+k*13, 150 + (k%2 ? 40 : 80) + 92], 1)),
+           Array.from({length:28}, (_, k) => sS([330+k*13, 150 + (k%2 ? 120 : 160)], [330+k*13, Math.min(440, 150 + (k%2 ? 120 : 160) + 92)], 2))), n:[] } ] },
+  tohum: { kat:'2–3', zorluk:L('Çok kolay','Very easy'), kullanim:L('Hafif, dokulu dolgular; gölge ve doku vermek.','Light textured fills, shading and texture.'),
+    ipucu:[L('Aynı yere ikişer ilmek atarsan (çift tohum) daha dolgun görünür.','Two stitches side by side (double seed) look fuller.'), L('Yoğunluğu bir taraftan diğerine azaltarak gölge verebilirsin.','Vary the density across the shape to create shading.')],
+    adim:[
+      { m:L('Küçük, kısa bir ilmek at (1 çık, 2 gir).','Make a tiny stitch (up at 1, down at 2).'), d:[sD([480,280],[520,266])], n:[cik([480,280],1), gir([520,266],2)], i:[[520,266],-125] },
+      { m:L('Hemen yanına aynı boyda ikinci bir ilmek ekle.','Add a second stitch of the same size right beside it.'), d:[sD([480,280],[520,266]), sD([484,292],[524,278])], n:[cik([484,292],3), gir([524,278],4)], i:[[524,278],-125] },
+      { m:L('Farklı yönlerde serpiştirerek alanı doldur.','Scatter them in different directions to fill the area.'), d:[sI({tur:'tohum', renk:RB_R, kat:12, boy:60, t:4, pts:elips(500,290,230,140,0,40)})], n:[] } ] },
+};
+const UK_RENK = ['#b8325f', '#e0598b', '#f6a5c3'];
+function igneGorsel(ctx, p, aci) {                     // gümüş iğne; ucu p'de
+  const r = aci*Math.PI/180, L = 200, ux = Math.cos(r), uy = Math.sin(r), nx = -uy, ny = ux, e = [p[0]+ux*L, p[1]+uy*L];
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(40,25,20,.25)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(p[0]+4+ux*10, p[1]+6+uy*10); ctx.lineTo(e[0]+4, e[1]+6); ctx.stroke();
+  const g = ctx.createLinearGradient(p[0]-nx*5, p[1]-ny*5, p[0]+nx*5, p[1]+ny*5); g.addColorStop(0, '#8d9096'); g.addColorStop(0.5, '#f3f4f6'); g.addColorStop(1, '#7b7e84');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0]+ux*40-nx*4, p[1]+uy*40-ny*4); ctx.lineTo(e[0]-nx*4.5, e[1]-ny*4.5);
+  ctx.arc(e[0], e[1], 4.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx)); ctx.lineTo(p[0]+ux*40+nx*4, p[1]+uy*40+ny*4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#6b6e74'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#efe5d3'; ctx.beginPath(); ctx.ellipse(e[0]-ux*16, e[1]-uy*16, 9, 2, r, 0, Math.PI*2); ctx.fill();         // iğne deliği
+  ip(ctx, [[e[0]-ux*16, e[1]-uy*16], [e[0]+ux*30+nx*20, e[1]+uy*30+ny*20], [e[0]+ux*70+nx*10, e[1]+uy*70+ny*10]], RB_R, 8);
+  ctx.restore();
+}
+function rehberCiz(ctx, S, tur, k) {
+  const A = REHBER[tur].adim[k], H = S*0.56;
+  ctx.save(); ctx.clearRect(0, 0, S, H); ctx.scale(S/1000, S/1000);
+  ctx.fillStyle = ctx.createPattern(kumasDoku('#efe4d0'), 'repeat'); ctx.fillRect(0, 0, 1000, 560);
+  ctx.strokeStyle = 'rgba(122,46,80,.25)'; ctx.setLineDash([10, 10]); ctx.lineWidth = 2;               // aktarım çizgisi
+  if (['teyel','geri','yarma','sap','zincir'].includes(tur)) { ctx.beginPath(); ctx.moveTo(140, 280); ctx.lineTo(860, 280); ctx.stroke(); }
+  if (tur === 'saten' || tur === 'tohum') { ctx.beginPath(); elips(500,290,224,134,0,60).forEach((q,i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); }
+  if (tur === 'uzunkisa') { ctx.strokeRect(325, 150, 370, 290); }
+  ctx.setLineDash([]);
+  A.d.forEach(s => {
+    if (s.t === 'duz') ip(ctx, [s.a, s.b], RB_R, RB_W);
+    else if (s.t === 'halka') ip(ctx, halka(s.a, s.b, s.g, 18), RB_R, RB_W*0.85, {kapali:true});
+    else if (s.t === 'egri') ip(ctx, s.pts, RB_R, RB_W);
+    else if (s.t === 'dugum') dugumCiz(ctx, s.p, RB_R, RB_W*2.1);
+    else if (s.t === 'saten') ip(ctx, [s.a, s.b], tur === 'uzunkisa' ? UK_RENK[s.r] : RB_R, tur === 'uzunkisa' ? 10 : 12, {saten:true});
+    else if (s.t === 'igne') igneCiz(ctx, s.s);
+  });
+  if (A.i) igneGorsel(ctx, A.i[0], A.i[1]);
+  A.n.forEach(({p, n, tip}) => { ctx.lineWidth = 4;
+    if (tip === 'cik') { ctx.fillStyle = '#e0598b'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+    else { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.strokeStyle = '#7a2e50'; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+    ctx.font = '800 26px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const ly = p[1] + (tip === 'cik' ? 38 : -36); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(n, p[0], ly); ctx.fillStyle = '#7a2e50'; ctx.fillText(n, p[0], ly); });
+  ctx.restore();
+}
+function rehberKur() {
+  const $ = id => document.getElementById(id), grupHtml = g => `<div class="tur-baslik">${GRUP_ADI[g]}</div>` + Object.entries(IGNELER).filter(([,v]) => v.grup === g)
+    .map(([k, v]) => `<button data-igne="${k}"><canvas data-simge="${k}"></canvas><span>${v.ad}</span></button>`).join('');
+  $('kok').innerHTML = `<div class="rehber-kap">
+    <div class="kart arac"><div class="grup"><b>${L('İğne seç', 'Choose a stitch')}</b><div class="igneler">${grupHtml('cizgi')}${grupHtml('damga')}${grupHtml('dolgu')}</div></div>
+      <div class="lejant"><span><i class="c"></i>${L('Çık: iğne arkadan öne', 'Up: needle comes to the front')}</span><span><i class="g"></i>${L('Gir: iğne önden arkaya', 'Down: needle goes to the back')}</span></div></div>
+    <div class="kart rb-ana">
+      <div class="rb-bas"><div><h2 id="rbAd"></h2><p id="rbAcik"></p></div><div class="rb-etiketler" id="rbEtiket"></div></div>
+      <div class="rb-sahne"><canvas id="rbTuval"></canvas></div>
+      <div class="rb-adim"><span class="no" id="rbNo"></span><p id="rbMetin"></p></div>
+      <div class="rb-kontrol"><button id="rbOnceki">◀ ${L('Önceki', 'Back')}</button><div class="noktalar2" id="rbNoktalar"></div>
+        <button id="rbOynat">⏵ ${L('Oynat', 'Play')}</button><button id="rbSonraki" class="aktif">${L('Sonraki', 'Next')} ▶</button></div>
+      <div class="rb-alt"><div><h3>${L('İpuçları', 'Tips')}</h3><ul id="rbIpucu"></ul></div>
+        <div class="rb-ornek"><h3>${L('Bitmiş hâli', 'Finished look')}</h3><canvas id="rbOrnek"></canvas>
+          <button id="rbDene" class="aktif">✏️ ${L('Bu iğneyle çiz', 'Draw with this stitch')}</button></div></div>
+    </div></div>`;
+  let tur = 'teyel', k = 0, zaman = null;
+  const tv = $('rbTuval'), ox = tv.getContext('2d');
+  function boyut() { const dpr = window.devicePixelRatio || 1, w = Math.round((tv.getBoundingClientRect().width || 700) * dpr); tv.width = w; tv.height = Math.round(w*0.56); }
+  function goster() { const R = REHBER[tur], A = R.adim; boyut(); rehberCiz(ox, tv.width, tur, k);
+    $('rbNo').textContent = `${k+1}/${A.length}`; $('rbMetin').textContent = A[k].m;
+    $('rbNoktalar').innerHTML = A.map((_, i) => `<i class="${i === k ? 'su' : i < k ? 'gecti' : ''}" data-i="${i}"></i>`).join('');
+    $('rbNoktalar').querySelectorAll('i').forEach(n => n.onclick = () => { dur(); k = +n.dataset.i; goster(); });
+    $('rbOnceki').disabled = k === 0; $('rbSonraki').textContent = k === A.length-1 ? '↺ ' + L('Baştan', 'Restart') : L('Sonraki', 'Next') + ' ▶'; }
+  function sec(t) { dur(); tur = t; k = 0; const v = IGNELER[t], R = REHBER[t];
+    document.querySelectorAll('[data-igne]').forEach(b => b.classList.toggle('aktif', b.dataset.igne === t));
+    $('rbAd').textContent = v.ad; $('rbAcik').textContent = v.nasil.split('. ')[0].replace(/\.$/, '') + '.';
+    $('rbEtiket').innerHTML = `<span class="etiket">${R.zorluk}</span><span class="etiket igne">${L('Önerilen', 'Suggested')}: ${R.kat} ${L('kat', 'strands')}</span>
+      <span class="kullanim">${L('Ne için', 'Use for')}: ${R.kullanim}</span>`;
+    $('rbIpucu').innerHTML = R.ipucu.map(m => `<li>${m}</li>`).join('');
+    const o = $('rbOrnek'), dpr = window.devicePixelRatio || 1; o.width = 300*dpr; o.height = 170*dpr; const c = o.getContext('2d'); c.scale(o.width/1000, o.width/1000);
+    c.fillStyle = c.createPattern(kumasDoku('#efe4d0'), 'repeat'); c.fillRect(0, 0, 1000, 570);
+    const son = { tur:t, renk:RB_R, kat:6, boy:40, aci:60, t:3 };
+    const pts = { cizgi:bez([120,380],[500,80],[880,330],30), damga:null, dolgu:elips(500,285,300,190,0,48) }[v.grup];
+    const ornek = v.grup === 'damga' ? ({ papatya:[[500,470],[500,110]], cicek:[[500,285],[700,285]], y:[[500,150],[500,430]], dugum:[[380,260],[500,300],[620,250],[450,380],[580,390]] })[t] : pts;
+    c.save(); igneCiz(c, {...son, kat: v.grup === 'damga' ? 12 : 6, boy: t === 'tohum' ? 60 : 40, pts: ornek}); c.restore();
+    goster(); }
+  function dur() { clearInterval(zaman); zaman = null; $('rbOynat').textContent = '⏵ ' + L('Oynat', 'Play'); }
+  $('rbOnceki').onclick = () => { dur(); if (k > 0) { k--; goster(); } };
+  $('rbSonraki').onclick = () => { dur(); k = (k + 1) % REHBER[tur].adim.length; goster(); };
+  $('rbOynat').onclick = () => { if (zaman) return dur(); $('rbOynat').textContent = '⏸ ' + L('Durdur', 'Pause');
+    if (k === REHBER[tur].adim.length-1) { k = 0; goster(); }
+    zaman = setInterval(() => { if (k >= REHBER[tur].adim.length-1) return dur(); k++; goster(); }, 2200); };
+  $('rbDene').onclick = () => { const ok = depo.koy('loopify_nakis_igne', {tur, t: Date.now()});
+    bildir(ok ? L('İğne seçildi, “Desen çiz” sekmesine geç', 'Stitch selected, switch to the “Design” tab') : L('Tarayıcı aktarıma izin vermedi', 'Your browser blocked the transfer')); };
+  document.querySelectorAll('[data-igne]').forEach(b => b.onclick = () => sec(b.dataset.igne));
+  document.querySelectorAll('[data-simge]').forEach(c => igneSimgesi(c, c.dataset.simge, RB_R));
+  window.addEventListener('resize', goster);
+  sec('teyel');
+}
+
+({desenler: desenlerKur, rehber: rehberKur}[AYAR.mod] || cizimKur)();
+</script>
+</body>
+</html>

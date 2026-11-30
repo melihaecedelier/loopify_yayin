@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Baloo+2:wght@700;800&display=swap');
+:root { --pembe:#e0598b; --koyu:#7a2e50; --metin:#8a4a63; --cizgi:#f3d3de; }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; font-family:'Nunito',sans-serif; background:transparent; }
+.sahne { position:relative; height:100vh; min-height:520px; border-radius:24px; overflow:hidden;
+  background: radial-gradient(ellipse at 50% 42%, #fbf8f3 0%, #f4eee6 60%, #ebe2d6 100%); border:1px solid #efe3d6; }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+canvas.surukle { cursor:grabbing; }
+.ust { position:absolute; top:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; z-index:2; pointer-events:none; }
+.ust > * { pointer-events:auto; }
+.grup { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,.88); backdrop-filter:blur(8px); border:1px solid var(--cizgi);
+  border-radius:999px; padding:4px; box-shadow:0 6px 16px rgba(122,46,80,.10); }
+button { font-family:inherit; font-weight:800; font-size:.86rem; color:var(--koyu); background:transparent; border:none; border-radius:999px;
+  padding:7px 12px; cursor:pointer; transition:background .2s ease, color .2s ease; }
+button:hover { background:#fde6ee; color:var(--pembe); }
+button.aktif { background:var(--pembe); color:#fff; }
+select, input[type=color] { font-family:inherit; font-weight:700; color:var(--koyu); border:none; background:transparent; padding:6px 8px; border-radius:999px; cursor:pointer; }
+input[type=color] { width:34px; height:30px; padding:2px; }
+.kaydir { display:flex; align-items:center; gap:8px; padding:4px 14px; font-weight:800; color:var(--koyu); font-size:.86rem; }
+input[type=range] { accent-color: var(--pembe); width:150px; }
+.bilgi { position:absolute; left:14px; bottom:14px; z-index:2; max-width:min(380px, 70%); background:rgba(255,255,255,.93); backdrop-filter:blur(8px);
+  border:1px solid var(--cizgi); border-radius:18px; padding:12px 16px; box-shadow:0 10px 24px rgba(122,46,80,.13); color:var(--metin); font-size:.9rem; }
+.bilgi b { font-family:'Baloo 2',sans-serif; font-size:1.15rem; color:var(--koyu); display:block; line-height:1.15; }
+.bilgi .nokta { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.lejant { position:absolute; right:14px; bottom:14px; z-index:2; display:flex; flex-direction:column; gap:4px; background:rgba(255,255,255,.88);
+  border:1px solid var(--cizgi); border-radius:16px; padding:10px 12px; font-size:.8rem; color:var(--metin); font-weight:700; max-height:45%; overflow:auto; }
+.lejant span { display:flex; align-items:center; gap:6px; }
+.lejant i { width:12px; height:12px; border-radius:4px; display:inline-block; }
+.ipucu { position:absolute; top:60px; right:14px; z-index:1; font-size:.76rem; color:#a08a8f; background:rgba(255,255,255,.6); padding:6px 10px; border-radius:12px; }
+.yukleniyor { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--metin); font-weight:800; }
+.koyu .sahne { background: radial-gradient(ellipse at 50% 42%, #2c1b25 0%, #1d1219 65%, #150c11 100%); border-color:#3e2632; }
+.koyu .grup, .koyu .bilgi, .koyu .lejant { background:rgba(38,23,31,.9); border-color:#4a2c3b; color:#e9c9d8; }
+.koyu button, .koyu select, .koyu .kaydir { color:#ffc2d9; } .koyu button:hover { background:#3d2431; }
+.koyu .bilgi b { color:#ffd9e8; } .koyu .lejant { color:#e9c9d8; } .koyu .ipucu { background:rgba(38,23,31,.7); color:#c9a2b4; }
+.koyu select option { background:#26171f; }
+@media (max-width:640px) { .ipucu { display:none; } input[type=range] { width:100px; } }
+</style>
+</head>
+<body>
+<div class="sahne" id="sahne">
+  <canvas id="gl"></canvas>
+  <div class="yukleniyor" id="yuk" data-en="Preparing 3D stitches…">3D örgü hazırlanıyor…</div>
+  <div class="ust">
+    <div class="grup">
+      <button id="bUzak" title="Uzaklaş" data-en-title="Zoom out">−</button><button id="bYakin" title="Yakınlaş" data-en-title="Zoom in">+</button>
+      <button id="bSifir" title="Görünümü sıfırla" data-en-title="Reset view" data-en="⟲ Reset">⟲ Sıfırla</button>
+    </div>
+    <div class="grup">
+      <button id="bUst" class="aktif" data-en="Top">Üstten</button><button id="bAci" data-en="Angled">Açılı</button><button id="bYan" data-en="Side">Yandan</button>
+    </div>
+    <div class="grup">
+      <select id="renkModu" title="Renklendirme" data-en-title="Colouring">
+        <option value="tek" data-en="Single yarn colour">Tek renk iplik</option>
+        <option value="tur" data-en="By round">Turlara göre</option>
+        <option value="tip" data-en="By stitch type">İlmek türüne göre</option>
+      </select>
+      <input type="color" id="renk" value="#b83d78" title="İplik rengi" data-en-title="Yarn colour">
+    </div>
+    <div class="grup kaydir"><span id="turEtiket">Turlar</span><input type="range" id="turSay" min="1" max="1" value="1"><span id="turDeger">1</span></div>
+    <div class="grup"><button id="bVurgu" title="Seçili ilmeğin turunu öne çıkar" data-en-title="Highlight the selected stitch's round" data-en="Highlight round">Turu vurgula</button></div>
+  </div>
+  <div class="ipucu" data-en="Drag: rotate · Wheel: zoom · Right-click / Shift: pan · Double-click: zoom to stitch">Sürükle: döndür · Tekerlek: yakınlaş · Sağ tık / Shift: kaydır · Çift tık: ilmeğe yaklaş</div>
+  <div class="bilgi" id="bilgi"><b>İlmeğe tıkla</b>Bir ilmeğe tıklayınca türünü ve kaçıncı turda olduğunu burada görürsün; çift tıklayınca yakından bakarsın.</div>
+  <div class="lejant" id="lejant"></div>
+</div>
+<script>
+const VERI = __VERI__;
+const EN = VERI.dil === 'en';
+const L = (tr, en) => EN ? en : tr;
+if (EN) {
+  document.querySelectorAll('[data-en]').forEach(e => e.textContent = e.dataset.en);
+  document.querySelectorAll('[data-en-title]').forEach(e => e.title = e.dataset.enTitle);
+}
+if (VERI.tema === 'koyu') document.body.classList.add('koyu');
+const BOS_BILGI = L('<b>İlmeğe tıkla</b>Bir ilmeğe tıklayınca türünü ve kaçıncı turda olduğunu burada görürsün; çift tıklayınca yakından bakarsın.',
+                    '<b>Click a stitch</b>Click any stitch to see its type and round here; double-click to take a closer look.');
+document.getElementById('bilgi').innerHTML = BOS_BILGI;
+
+// ------------------------------------------------------------ küçük matris yardımcıları
+const M = {
+  persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), r = 1 / (n - fa);
+    return [t / a,0,0,0, 0,t,0,0, 0,0,(n + fa) * r,-1, 0,0,2 * n * fa * r,0]; },
+  look(e, c, u) { let z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1]; },
+  mul(a, b) { const o = new Array(16).fill(0);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j*4+i] += a[k*4+i] * b[j*4+k]; return o; }
+};
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];} function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function mulS(a,s){return [a[0]*s,a[1]*s,a[2]*s];} function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function hex2rgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255];}
+
+// ------------------------------------------------------------ WebGL
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: false });
+if (!gl) { document.getElementById('yuk').textContent = L('Tarayıcın WebGL2 desteklemiyor; 3D görünüm açılamadı.', 'Your browser does not support WebGL2, so the 3D view cannot open.'); throw new Error('webgl2 yok'); }
+
+const VS = `#version 300 es
+in vec3 aPos; in vec3 aNor; in vec2 aUv; in vec3 aCol; in float aId; in float aTur;
+uniform mat4 uMVP; uniform float uMaxTur;
+out vec3 vNor; out vec2 vUv; out vec3 vCol; out vec3 vPos; flat out float vId; flat out float vTur;
+void main(){
+  vNor=aNor; vUv=aUv; vCol=aCol; vPos=aPos; vId=aId; vTur=aTur;
+  gl_Position = aTur > uMaxTur + 0.5 ? vec4(2.0,2.0,2.0,1.0) : uMVP*vec4(aPos,1.0);
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 vNor; in vec2 vUv; in vec3 vCol; in vec3 vPos; flat in float vId; flat in float vTur;
+uniform vec3 uKamera; uniform float uSecili; uniform float uVurguTur; uniform float uMod; // uMod: 0 normal, 1 seçim kimliği
+out vec4 frag;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  if (uMod > 0.5) {                         // seçim geçişi: kimliği renge kodla
+    float id = vId + 1.0;
+    frag = vec4(mod(id,256.0)/255.0, mod(floor(id/256.0),256.0)/255.0, floor(id/65536.0)/255.0, 1.0); return;
+  }
+  vec3 N = normalize(vNor);
+  vec3 V = normalize(uKamera - vPos);
+  if (dot(N,V) < 0.0) N = -N;
+  // iplik bükümü: 3 kat (ply) sarmal oluk + ince lif gürültüsü
+  float ply = sin(vUv.y*3.0 - vUv.x*2.6);
+  float oluk = smoothstep(0.55, 1.0, -ply);
+  float lif = hash(floor(vec2(vUv.x*9.0, vUv.y*14.0)));
+  vec3 taban = vCol * (0.90 + 0.10*ply) * (1.0 - 0.30*oluk) * (0.96 + 0.06*lif);
+  vec3 L1 = normalize(vec3(-0.45, 0.55, 0.85)), L2 = normalize(vec3(0.6,-0.3,0.5));
+  float d1 = max(dot(N,L1),0.0), d2 = max(dot(N,L2),0.0);
+  float hemi = 0.5 + 0.5*N.z;
+  vec3 H = normalize(L1+V);
+  float spec = pow(max(dot(N,H),0.0), 22.0) * 0.12 * (1.0-oluk);
+  float rim = pow(1.0 - max(dot(N,V),0.0), 2.5) * 0.18;
+  vec3 c = taban * (0.34*hemi + 0.30 + 0.62*d1 + 0.22*d2) + vec3(spec) + rim*vec3(1.0,0.92,0.95);
+  if (uVurguTur > 0.5 && abs(vTur - uVurguTur) > 0.5) c = mix(c, vec3(0.93,0.90,0.88), 0.72);
+  if (abs(vId - uSecili) < 0.5) c = mix(c, vec3(1.0,0.97,0.75), 0.35) + 0.08;
+  frag = vec4(pow(c, vec3(0.95)), 1.0);
+}`;
+function shader(t, s){ const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+  if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+const U = n => gl.getUniformLocation(prog, n);
+
+// ------------------------------------------------------------ ilmek geometrisi
+const IL = VERI.ilmekler || [];
+const W = VERI.W || 1000, Hh = VERI.H || 1000;
+const OLCEK = 12 / Math.max(W, Hh);
+const MRK = VERI.merkez || [W/2, Hh/2];
+const tKal = IL.length ? IL.map(t => Math.min(t.w, t.h)).sort((a,b)=>a-b)[Math.floor(IL.length/2)] : 20;
+const R = Math.max(0.012, tKal * OLCEK * 0.23);        // iplik yarıçapı
+const RADYAL = 10;
+
+const pos = [], nor = [], uv = [], ids = [], turlar = [], idx = [];
+const ilmekMerkez = [];
+
+function catmull(pts, kapali, bolum) {
+  const out = [], n = pts.length;
+  const P = i => kapali ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+  const son = kapali ? n : n - 1;
+  for (let i = 0; i < son; i++) {
+    const p0 = P(i-1), p1 = P(i), p2 = P(i+1), p3 = P(i+2);
+    for (let k = 0; k < bolum; k++) {
+      const t = k / bolum, t2 = t*t, t3 = t2*t;
+      out.push([0,1,2].map(j => 0.5*((2*p1[j]) + (-p0[j]+p2[j])*t + (2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2 + (-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));
+    }
+  }
+  if (!kapali) out.push(pts[n-1]);
+  return out;
+}
+
+function tup(noktalar, r, kapali, id, tur) {
+  const pts = catmull(noktalar, kapali, 5);
+  const n = pts.length; if (n < 2) return;
+  const T = pts.map((p, i) => norm(sub(pts[kapali ? (i+1)%n : Math.min(n-1,i+1)], pts[kapali ? (i-1+n)%n : Math.max(0,i-1)])));
+  let N0 = Math.abs(T[0][2]) < 0.9 ? [0,0,1] : [1,0,0];
+  let Nn = norm(cross(cross(T[0], N0), T[0]));
+  const taban = pos.length / 3;
+  let uzun = 0;
+  for (let i = 0; i < n; i++) {
+    if (i > 0) { uzun += Math.hypot(...sub(pts[i], pts[i-1]));
+      Nn = norm(sub(Nn, mulS(T[i], dot(Nn, T[i])))); }
+    const B = cross(T[i], Nn);
+    let rr = r;
+    if (!kapali) { const uc = Math.min(i, n-1-i); if (uc === 0) rr = r*0.55; else if (uc === 1) rr = r*0.85; }
+    for (let j = 0; j <= RADYAL; j++) {
+      const a = j / RADYAL * Math.PI * 2;
+      const d = add(mulS(Nn, Math.cos(a)), mulS(B, Math.sin(a)));
+      const p = add(pts[i], mulS(d, rr));
+      pos.push(...p); nor.push(...d); uv.push(uzun / r, a); ids.push(id); turlar.push(tur);
+    }
+  }
+  const sira = n;
+  const halka = kapali ? n : n - 1;
+  for (let i = 0; i < halka; i++) {
+    const i2 = (i + 1) % sira;
+    for (let j = 0; j < RADYAL; j++) {
+      const a = taban + i*(RADYAL+1) + j, b = taban + i2*(RADYAL+1) + j;
+      idx.push(a, b, a+1, b, b+1, a+1);
+    }
+  }
+  if (!kapali) {                                   // açık uçları yuvarlak kapakla kapat
+    [[0, -1], [n - 1, 1]].forEach(([i, yon]) => {
+      const merkez = pos.length / 3;
+      const p = add(pts[i], mulS(T[i], yon * r * 0.35));
+      pos.push(...p); nor.push(...mulS(T[i], yon)); uv.push(0, 0); ids.push(id); turlar.push(tur);
+      const halkaBas = taban + i*(RADYAL+1);
+      for (let j = 0; j < RADYAL; j++) idx.push(merkez, halkaBas + j, halkaBas + j + 1);
+    });
+  }
+}
+
+function ilmekSekli(tip, L, w) {
+  // yerel eksenler: a = ilmek boyunca (tabandan tepeye), b = yana, c = yüzeyden yukarı. Döner: [{p:[[a,b,c],...], k:kapali, r:katsayi}]
+  const parcalar = [];
+  const direk = (a0, a1, b0, b1, kabar) => { const p = [];
+    for (let i = 0; i <= 5; i++) { const t = i/5; p.push([a0 + (a1-a0)*t, b0 + (b1-b0)*t, R + kabar*Math.sin(Math.PI*t)]); } parcalar.push({p, k:false}); };
+  const sarma = (a) => parcalar.push({p:[[a-0.05*L,-w*1.05,R*0.7],[a-0.02*L,-w*0.4,R*2.1],[a+0.02*L,w*0.4,R*2.1],[a+0.05*L,w*1.05,R*0.7]], k:false});
+  const halka = (ac, ra, rb, c0, egim) => { const p = [];
+    for (let i = 0; i < 12; i++) { const t = i/12*Math.PI*2; p.push([ac + ra*Math.cos(t), rb*Math.sin(t), c0 + egim*Math.cos(t) + R*0.5*Math.abs(Math.sin(t))]); }
+    parcalar.push({p, k:true}); };
+  const ust = (a) => halka(a, Math.max(0.12*L, R*1.4), w*1.05, R*1.3, R*0.4);
+  const yukari = { hdc:[], dc:[0.46], tr:[0.36,0.56], dtr:[0.3,0.46,0.62], kabartma:[0.46] };
+  if (tip === 'ch') { halka(0.5*L, 0.42*L, Math.max(w*0.75, R*1.6), R*1.1, R*0.2); }
+  else if (tip === 'sl_st') { halka(0.5*L, 0.36*L, Math.max(w*0.5, R*1.2), R*0.8, 0); }
+  else if (tip === 'sc') { direk(0.08*L, 0.72*L, -w*0.9, w*0.9, R*0.6); direk(0.08*L, 0.72*L, w*0.9, -w*0.9, R*0.9); ust(0.82*L); }
+  else if (tip === 'kume_yelpaze') {
+    [-1.6, 0, 1.6].forEach(k => { direk(0.05*L, 0.8*L, k*w*0.25, k*w, R*0.5); });
+    sarma(0.45*L); ust(0.88*L);
+  } else {
+    const ust_a = tip === 'hdc' ? 0.72 : 0.8;
+    const kab = tip === 'kabartma' ? R*1.8 : R*0.45;
+    direk(0.05*L, ust_a*L, -w*0.42, -w*0.42, kab); direk(0.05*L, ust_a*L, w*0.42, w*0.42, kab);
+    (yukari[tip] || [0.46]).forEach(a => sarma(a*L));
+    if (tip === 'hdc') halka(0.55*L, 0.07*L, w*0.9, R*1.2, 0);
+    ust((ust_a + 0.09)*L);
+  }
+  return parcalar;
+}
+
+function olustur() {
+  const duz = VERI.duzen === 'duz';
+  IL.forEach((t, id) => {
+    const X = (t.x - MRK[0]) * OLCEK, Y = -(t.y - MRK[1]) * OLCEK;
+    let fi = duz ? Math.PI/2 : Math.atan2(Y, X);                     // ilmek yönü: düzde yukarı, turlarda dışa doğru
+    if (!duz && Math.hypot(X, Y) < tKal*OLCEK*0.8) fi = Math.PI/2;
+    const yatay = t.tip === 'ch' || t.tip === 'sl_st';
+    if (yatay && !duz) fi += Math.PI/2;                               // zincir turun çevresine paralel uzanır
+    if (yatay && duz) fi = 0;
+    const c = Math.abs(Math.cos(fi)), s = Math.abs(Math.sin(fi));
+    const wP = t.w * OLCEK, hP = t.h * OLCEK;
+    const kalin = Math.min(wP, hP);
+    let L = Math.max(R*3, Math.min(Math.max(wP, hP) * 1.05, (wP*c + hP*s) - kalin*0.15) * 0.95);
+    const genis = Math.max(R*1.8, kalin * 0.5);
+    const u = [Math.cos(fi), Math.sin(fi), 0], v = [-Math.sin(fi), Math.cos(fi), 0];
+    const P0 = [X - u[0]*L/2, Y - u[1]*L/2, (t.tur || 1) * R * 0.08];
+    const parcalar = ilmekSekli(t.tip, L, genis);
+    parcalar.forEach(pr => {
+      const dunya = pr.p.map(([a, b, cc]) => [P0[0] + u[0]*a + v[0]*b, P0[1] + u[1]*a + v[1]*b, P0[2] + cc]);
+      tup(dunya, t.tip === 'sl_st' ? R*0.8 : R, pr.k, id, t.tur || 1);
+    });
+    ilmekMerkez.push([X, Y, P0[2] + R*1.5]);
+  });
+}
+olustur();
+
+const renkler = new Float32Array(ids.length * 3);
+const tip_renk = {};
+IL.forEach(t => tip_renk[t.tip] = t.renk);
+function renkleriKur() {
+  const mod = document.getElementById('renkModu').value;
+  const tek = hex2rgb(document.getElementById('renk').value);
+  const turSay = Math.max(1, VERI.tur_sayisi || 1);
+  const paleti = ['#e0598b','#a978d6','#f2994a','#2d9cdb','#27ae60','#eb5757','#c99a06','#16a085','#8e44ad','#f07aa3'];
+  const ilmekRenk = IL.map(t => mod === 'tek' ? tek : mod === 'tip' ? hex2rgb(t.renk) : hex2rgb(paleti[((t.tur||1)-1) % paleti.length]));
+  for (let i = 0; i < ids.length; i++) { const c = ilmekRenk[ids[i]]; renkler[i*3] = c[0]; renkler[i*3+1] = c[1]; renkler[i*3+2] = c[2]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufRenk); gl.bufferData(gl.ARRAY_BUFFER, renkler, gl.STATIC_DRAW);
+  // lejant
+  const lj = document.getElementById('lejant');
+  if (mod === 'tip') {
+    const var_ = {}; IL.forEach(t => var_[t.tip] = t);
+    lj.innerHTML = Object.values(var_).map(t => `<span><i style="background:${t.renk}"></i>${t.ad} (${t.kis})</span>`).join('');
+  } else if (mod === 'tur') {
+    lj.innerHTML = Array.from({length: Math.min(turSay, 10)}, (_, i) => `<span><i style="background:${paleti[i % paleti.length]}"></i>${EN ? VERI.tur_adi + ' ' + (i+1) : (i+1) + '. ' + VERI.tur_adi}</span>`).join('') + (turSay > 10 ? '<span>…</span>' : '');
+  } else lj.innerHTML = '';
+  lj.style.display = lj.innerHTML ? 'flex' : 'none';
+}
+
+function buf(veri, tip) { const b = gl.createBuffer(); gl.bindBuffer(tip || gl.ARRAY_BUFFER, b); gl.bufferData(tip || gl.ARRAY_BUFFER, veri, gl.STATIC_DRAW); return b; }
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+function nitelik(ad, b, boyut) { const l = gl.getAttribLocation(prog, ad); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, boyut, gl.FLOAT, false, 0, 0); }
+nitelik('aPos', buf(new Float32Array(pos)), 3);
+nitelik('aNor', buf(new Float32Array(nor)), 3);
+nitelik('aUv', buf(new Float32Array(uv)), 2);
+const bufRenk = buf(renkler); nitelik('aCol', bufRenk, 3);
+nitelik('aId', buf(new Float32Array(ids)), 1);
+nitelik('aTur', buf(new Float32Array(turlar)), 1);
+buf(new Uint32Array(idx), gl.ELEMENT_ARRAY_BUFFER);
+const IDX_SAY = idx.length;
+
+// seçim için ekran dışı çerçeve
+const fb = gl.createFramebuffer(), fbRenk = gl.createRenderbuffer(), fbDer = gl.createRenderbuffer();
+let fbBoy = [0, 0];
+function fbHazirla(w, h) {
+  if (fbBoy[0] === w && fbBoy[1] === h) return; fbBoy = [w, h];
+  gl.bindRenderbuffer(gl.RENDERBUFFER, fbRenk); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, fbDer); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, fbRenk);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fbDer);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+// ------------------------------------------------------------ kamera
+let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+ilmekMerkez.forEach(([x, y]) => { minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); });
+if (!ilmekMerkez.length) { minx = miny = -1; maxx = maxy = 1; }
+const KAPSAM = Math.max(maxx - minx, maxy - miny, 1);
+const BAS = { hedef: [(minx+maxx)/2, (miny+maxy)/2, 0], uzak: KAPSAM * 1.42, teta: -Math.PI/2, fi: 0.001 };
+const kam = { ...BAS, hedef: [...BAS.hedef] };
+let hedefKam = null;
+
+function kameraKonum(k) {
+  const sf = Math.sin(k.fi), cf = Math.cos(k.fi);
+  return [k.hedef[0] + k.uzak*sf*Math.cos(k.teta), k.hedef[1] + k.uzak*sf*Math.sin(k.teta), k.hedef[2] + k.uzak*cf];
+}
+function matris(en, boy) {
+  const e = kameraKonum(kam);
+  const yukari = kam.fi < 0.02 ? [-Math.cos(kam.teta), -Math.sin(kam.teta), 0] : [0, 0, 1];
+  const P = M.persp(0.75, en/boy, Math.max(0.005, kam.uzak*0.01), kam.uzak*10 + KAPSAM*4);
+  return { mvp: M.mul(P, M.look(e, kam.hedef, yukari)), e };
+}
+
+let secili = -1, vurguTur = 0, maxTur = VERI.tur_sayisi || 1;
+function ciz(secim) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const en = Math.floor(cv.clientWidth * dpr), boy = Math.floor(cv.clientHeight * dpr);
+  if (cv.width !== en || cv.height !== boy) { cv.width = en; cv.height = boy; }
+  const { mvp, e } = matris(en, boy);
+  gl.useProgram(prog); gl.bindVertexArray(vao);
+  gl.uniformMatrix4fv(U('uMVP'), false, new Float32Array(mvp));
+  gl.uniform3fv(U('uKamera'), new Float32Array(e));
+  gl.uniform1f(U('uMaxTur'), maxTur); gl.uniform1f(U('uSecili'), secili); gl.uniform1f(U('uVurguTur'), vurguTur);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  if (secim) {
+    fbHazirla(en, boy); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, en, boy); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(U('uMod'), 1); gl.drawElements(gl.TRIANGLES, IDX_SAY, gl.UNSIGNED_INT, 0);
+    const px = new Uint8Array(4); gl.readPixels(Math.floor(secim[0]*dpr), Math.floor(boy - secim[1]*dpr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const id = px[0] + px[1]*256 + px[2]*65536 - 1;
+    return id >= 0 && id < IL.length ? id : -1;
+  }
+  gl.viewport(0, 0, en, boy); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U('uMod'), 0); gl.drawElements(gl.TRIANGLES, IDX_SAY, gl.UNSIGNED_INT, 0);
+}
+
+let kirli = true;
+function dongu() {
+  if (hedefKam) {
+    const k = 0.14;
+    kam.uzak += (hedefKam.uzak - kam.uzak)*k; kam.fi += (hedefKam.fi - kam.fi)*k; kam.teta += (hedefKam.teta - kam.teta)*k;
+    for (let i = 0; i < 3; i++) kam.hedef[i] += (hedefKam.hedef[i] - kam.hedef[i])*k;
+    if (Math.abs(hedefKam.uzak - kam.uzak) < kam.uzak*0.002 && Math.abs(hedefKam.fi - kam.fi) < 0.002) hedefKam = null;
+    kirli = true;
+  }
+  if (kirli) { ciz(); kirli = false; }
+  requestAnimationFrame(dongu);
+}
+
+// ------------------------------------------------------------ etkileşim
+let surukle = null;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); surukle = { x: e.clientX, y: e.clientY, kaydir: e.button === 2 || e.shiftKey, hareket: 0 }; hedefKam = null; cv.classList.add('surukle'); });
+cv.addEventListener('pointerup', e => {
+  cv.classList.remove('surukle');
+  if (surukle && surukle.hareket < 4) { const r = cv.getBoundingClientRect(); sec(ciz([e.clientX - r.left, e.clientY - r.top]), false); kirli = true; }
+  surukle = null;
+});
+cv.addEventListener('pointermove', e => {
+  if (!surukle) return;
+  const dx = e.clientX - surukle.x, dy = e.clientY - surukle.y; surukle.x = e.clientX; surukle.y = e.clientY; surukle.hareket += Math.abs(dx) + Math.abs(dy);
+  if (surukle.kaydir) {
+    const s = kam.uzak * 0.0016;
+    const sag = [Math.sin(kam.teta), -Math.cos(kam.teta), 0], ileri = [Math.cos(kam.teta), Math.sin(kam.teta), 0];
+    kam.hedef = add(kam.hedef, add(mulS(sag, dx*s), mulS(ileri, dy*s)));
+  } else { kam.teta -= dx * 0.008; kam.fi = Math.max(0.001, Math.min(1.45, kam.fi - dy * 0.008)); tusAktif(null); }
+  kirli = true;
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); hedefKam = null; kam.uzak = Math.max(R*4, Math.min(KAPSAM*4, kam.uzak * Math.exp(e.deltaY * 0.0012))); kirli = true; }, { passive: false });
+cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); const id = ciz([e.clientX - r.left, e.clientY - r.top]); if (id >= 0) { sec(id, true); tusAktif(null); } kirli = true; });
+
+function sec(id, yaklas) {
+  secili = id;
+  const b = document.getElementById('bilgi');
+  if (id < 0) { b.innerHTML = BOS_BILGI; return; }
+  const t = IL[id];
+  const ayni = IL.filter(q => q.tip === t.tip).length;
+  const turdaki = IL.filter(q => q.tur === t.tur).length;
+  b.innerHTML = `<b><span class="nokta" style="background:${t.renk}"></span>${t.ad} (${t.kis})</b>` +
+    (EN ? `${VERI.tur_adi[0].toUpperCase() + VERI.tur_adi.slice(1)} ${t.tur} · stitch ${t.no} (${turdaki} stitches in this ${VERI.tur_adi})<br>${ayni} × ${t.ad} in the whole chart`
+        : `${t.tur}. ${VERI.tur_adi} · ${t.no}. ilmek (bu ${VERI.tur_adi}da ${turdaki} ilmek)<br>Şemada toplam ${ayni} adet ${t.ad}`);
+  if (vurguTur) vurguTur = t.tur;
+  if (yaklas) hedefKam = { hedef: [...ilmekMerkez[id]], uzak: Math.max(R*9, tKal*OLCEK*2.6), fi: 0.75, teta: kam.teta };
+}
+function tusAktif(id) { ['bUst','bAci','bYan'].forEach(k => document.getElementById(k).classList.toggle('aktif', k === id)); }
+document.getElementById('bYakin').onclick = () => { hedefKam = { ...kam, hedef: [...kam.hedef], uzak: Math.max(R*4, kam.uzak*0.7) }; };
+document.getElementById('bUzak').onclick = () => { hedefKam = { ...kam, hedef: [...kam.hedef], uzak: Math.min(KAPSAM*4, kam.uzak*1.4) }; };
+document.getElementById('bSifir').onclick = () => { hedefKam = { ...BAS, hedef: [...BAS.hedef], teta: kam.teta + ((BAS.teta - kam.teta) % (2*Math.PI)) }; tusAktif('bUst'); };
+document.getElementById('bUst').onclick = () => { hedefKam = { ...kam, hedef: [...kam.hedef], fi: 0.001 }; tusAktif('bUst'); };
+document.getElementById('bAci').onclick = () => { hedefKam = { ...kam, hedef: [...kam.hedef], fi: 0.85 }; tusAktif('bAci'); };
+document.getElementById('bYan').onclick = () => { hedefKam = { ...kam, hedef: [...kam.hedef], fi: 1.35, uzak: Math.min(kam.uzak, KAPSAM*0.9) }; tusAktif('bYan'); };
+document.getElementById('renkModu').onchange = () => { renkleriKur(); kirli = true; };
+document.getElementById('renk').oninput = () => { document.getElementById('renkModu').value = 'tek'; renkleriKur(); kirli = true; };
+const sl = document.getElementById('turSay');
+sl.max = Math.max(1, VERI.tur_sayisi || 1); sl.value = sl.max;
+document.getElementById('turEtiket').textContent = (EN ? (VERI.tur_adi === 'row' ? 'Rows' : 'Rounds') : (VERI.tur_adi === 'sıra' ? 'Sıralar' : 'Turlar')) + ' 1 –';
+document.getElementById('turDeger').textContent = sl.value;
+sl.oninput = () => { maxTur = +sl.value; document.getElementById('turDeger').textContent = sl.value; kirli = true; };
+document.getElementById('bVurgu').onclick = (e) => {
+  vurguTur = vurguTur ? 0 : (secili >= 0 ? IL[secili].tur : 1);
+  e.target.classList.toggle('aktif', !!vurguTur); kirli = true;
+};
+window.addEventListener('resize', () => kirli = true);
+
+renkleriKur();
+document.getElementById('yuk').style.display = 'none';
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>

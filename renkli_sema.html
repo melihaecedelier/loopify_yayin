@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Baloo+2:wght@700;800&display=swap');
+:root { --pembe:#e0598b; --koyu:#7a2e50; --metin:#8a4a63; --cizgi:#f1dde5; --yuzey:#ffffff; --yumusak:#fdf6f8; }
+* { box-sizing:border-box; }
+html,body { margin:0; font-family:'Nunito',sans-serif; background:transparent; color:var(--metin); }
+button { font:800 .8rem 'Nunito',sans-serif; color:var(--pembe); background:#fff; border:1.5px solid #f6c3d6; border-radius:999px;
+  padding:7px 12px; cursor:pointer; transition:background .15s, color .15s, transform .15s; white-space:nowrap; }
+button:hover, button.aktif { background:linear-gradient(135deg,#f38bb0,#e0598b); border-color:transparent; color:#fff; }
+button:active { transform:scale(.97); }
+select, input[type=number], input[type=text] { font:700 .8rem 'Nunito',sans-serif; color:var(--koyu); border:1px solid var(--cizgi); border-radius:10px; padding:6px 8px; background:#fff; }
+input[type=range] { accent-color:var(--pembe); width:100%; }
+h3 { margin:0 0 8px; font:800 1rem 'Baloo 2',sans-serif; color:var(--koyu); }
+.kart { background:var(--yuzey); border:1px solid var(--cizgi); border-radius:22px; box-shadow:0 10px 26px rgba(122,46,80,.08); }
+.ipucu { font-size:.76rem; line-height:1.4; margin:4px 0 0; }
+.kap { display:grid; grid-template-columns:250px 1fr 250px; gap:14px; align-items:start; }
+.yan { padding:14px; display:flex; flex-direction:column; gap:14px; }
+.grup > b { display:block; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--koyu); margin-bottom:7px; }
+.renkler { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.renk { aspect-ratio:1; border-radius:12px; border:2px solid rgba(0,0,0,.08); cursor:pointer; padding:0; position:relative; }
+.renk.secili { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--pembe); }
+.renk.zemin::after { content:'Z'; position:absolute; right:2px; bottom:0; font:800 .6rem Nunito; color:#7a2e50; background:#fff; border-radius:6px; padding:0 3px; }
+.renk.ekle { background:#fff; border:2px dashed #f0bfd0; color:var(--pembe); font-weight:800; font-size:1.1rem; }
+.renk-ayar { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:.76rem; font-weight:700; }
+.renk-ayar input[type=color] { width:34px; height:28px; border:none; background:none; padding:0; cursor:pointer; }
+.sira { display:flex; gap:6px; flex-wrap:wrap; align-items:center; } .sira > * { flex:1; }
+.sira input[type=number] { width:100%; }
+.orta { padding:12px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.cubuk { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.cubuk .bosluk { flex:1; }
+.anahtar { display:inline-flex; padding:3px; border-radius:999px; background:var(--yumusak); border:1px solid var(--cizgi); }
+.anahtar button { border:none; background:transparent; padding:6px 12px; } .anahtar button.aktif { background:linear-gradient(135deg,#f38bb0,#e0598b); color:#fff; }
+.araclar button { border-radius:12px; padding:7px 10px; }
+.sahneler { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.sahneler.tek { grid-template-columns:1fr; }
+.sahne { position:relative; border-radius:16px; overflow:auto; max-height:600px; background:#f7f1ec; box-shadow:inset 0 0 0 1px var(--cizgi); }
+.sahne .etk { position:sticky; top:8px; left:8px; z-index:2; display:inline-block; margin:8px 0 -30px 8px; font-size:.72rem; font-weight:800; color:#fff; background:rgba(122,46,80,.75); padding:3px 10px; border-radius:999px; }
+.sahne canvas { display:block; margin:12px; touch-action:none; cursor:crosshair; }
+.durum { font-size:.76rem; display:flex; gap:14px; flex-wrap:wrap; } .durum b { color:var(--koyu); }
+.sayilar { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; }
+.sayi { display:grid; grid-template-columns:22px 1fr auto; gap:8px; align-items:center; font-size:.78rem; }
+.sayi i { width:20px; height:20px; border-radius:6px; border:1px solid rgba(0,0,0,.12); }
+textarea { width:100%; min-height:170px; resize:vertical; font:600 .74rem/1.45 ui-monospace,Menlo,Consolas,monospace; color:var(--koyu);
+  border:1px solid var(--cizgi); border-radius:12px; padding:8px; background:var(--yumusak); }
+.disa { display:flex; flex-direction:column; gap:6px; } .disa button { border-radius:12px; text-align:left; }
+.bildirim { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 30px); opacity:0; pointer-events:none; background:var(--koyu); color:#fff;
+  padding:10px 18px; border-radius:999px; font-weight:800; font-size:.85rem; transition:all .25s; z-index:20; }
+.bildirim.goster { opacity:1; transform:translate(-50%, 0); }
+body.koyu { --yuzey:#2a1a23; --yumusak:#341f2b; --cizgi:#4a2c3b; --metin:#d9bccb; --koyu:#f6dbe8; }
+body.koyu button { background:#2a1a23; border-color:#5a3346; color:#ff9cc0; }
+body.koyu button:hover, body.koyu button.aktif, body.koyu .anahtar button.aktif { background:linear-gradient(135deg,#f38bb0,#e0598b); color:#fff; }
+body.koyu .anahtar button { background:transparent; }
+body.koyu select, body.koyu input[type=number], body.koyu input[type=text] { background:#211419; color:#f0dbe6; border-color:#4a2c3b; }
+body.koyu .sahne { background:#21151b; }
+@media (max-width: 1100px) { .kap { grid-template-columns:1fr; } .sahneler { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="kap">
+  <div class="kart yan">
+    <div class="grup"><b data-tr="Renkler" data-en="Colours"></b><div class="renkler" id="renkler"></div>
+      <div class="renk-ayar"><input type="color" id="renkDuzenle"><span id="renkBilgi"></span></div>
+      <p class="ipucu" data-tr="Seçili rengi değiştirirsen şemadaki bütün ilmekleri de değişir. Z, zemin rengidir." data-en="Changing the selected colour updates every stitch of it. Z marks the background colour."></p></div>
+    <div class="grup"><b data-tr="Şema boyutu (ilmek × sıra)" data-en="Chart size (stitches × rows)"></b>
+      <div class="sira"><input type="number" id="genislik" min="8" max="150"><span style="flex:0">×</span><input type="number" id="yukseklik" min="8" max="150"><button id="boyutUygula" data-tr="Uygula" data-en="Apply"></button></div></div>
+    <div class="grup"><b data-tr="Fotoğraftan şema" data-en="Chart from a photo"></b>
+      <input type="file" id="foto" accept="image/*" hidden>
+      <div class="sira"><button id="fotoSec" data-tr="📷 Görsel seç" data-en="📷 Choose image"></button></div>
+      <div class="sira" style="margin-top:8px"><span style="flex:0;font-size:.76rem;font-weight:700" data-tr="Renk" data-en="Colours"></span><input type="range" id="renkSayi" min="2" max="10" value="4"><b id="renkSayiD" style="flex:0">4</b></div>
+      <p class="ipucu" data-tr="Görsel şemanın genişliğine göre küçültülür ve seçtiğin sayıda renge indirilir. Sıra sayısı, seçili önizlemedeki ilmek oranına göre ayarlanır." data-en="The image is scaled to the chart width and reduced to the number of colours you choose. Rows are set from the stitch proportions of the selected preview."></p></div>
+    <div class="grup"><b data-tr="Yazı ekle" data-en="Add text"></b>
+      <input type="text" id="yazi" value="LOOPIFY" maxlength="30" style="width:100%">
+      <div class="sira" style="margin-top:8px"><span style="flex:0;font-size:.76rem;font-weight:700" data-tr="Boy" data-en="Height"></span><input type="range" id="yaziBoy" min="5" max="24" value="9"><b id="yaziBoyD" style="flex:0">9</b></div>
+      <div class="sira" style="margin-top:6px"><button id="yaziYerlestir" data-tr="🔤 Şemaya yerleştir" data-en="🔤 Place on chart"></button></div>
+      <p class="ipucu" data-tr="Düğmeye bastıktan sonra şemada yazının sol üst köşesinin geleceği yere tıkla. Yazı seçili renkte olur." data-en="After pressing the button, click where the top-left of the text should go. It uses the selected colour."></p></div>
+  </div>
+
+  <div class="kart orta">
+    <div class="cubuk araclar">
+      <button data-arac="kalem" class="aktif" data-tr="✏️ Kalem" data-en="✏️ Pencil"></button>
+      <button data-arac="doldur" data-tr="🪣 Doldur" data-en="🪣 Fill"></button>
+      <button data-arac="damla" data-tr="💧 Renk al" data-en="💧 Pick"></button>
+      <button data-arac="silgi" data-tr="🧽 Silgi" data-en="🧽 Eraser"></button>
+      <select id="ayna"><option value="yok" data-tr="Ayna: kapalı" data-en="Mirror: off"></option><option value="dikey" data-tr="Ayna: sol ↔ sağ" data-en="Mirror: left ↔ right"></option><option value="yatay" data-tr="Ayna: üst ↕ alt" data-en="Mirror: top ↕ bottom"></option></select>
+      <span class="bosluk"></span><button id="geri" title="Ctrl+Z">↶</button><button id="ileri" title="Ctrl+Y">↷</button><button id="uzak">−</button><button id="yakin">+</button>
+    </div>
+    <div class="cubuk">
+      <div class="anahtar" id="gorunum"><button data-g="sema" data-tr="Şema" data-en="Chart"></button><button data-g="ikisi" class="aktif" data-tr="Yan yana" data-en="Side by side"></button><button data-g="onizleme" data-tr="Önizleme" data-en="Preview"></button></div>
+      <span class="bosluk"></span>
+      <select id="tur">
+        <optgroup data-tr="Şiş" data-en="Knitting"><option value="orgu" data-tr="Örgü (düz ilmek)" data-en="Knit (stockinette)"></option></optgroup>
+        <optgroup data-tr="Tığ" data-en="Crochet"><option value="sc_tur" data-tr="Sık iğne (tur)" data-en="SC (in the round)"></option><option value="sc_gd" data-tr="Sık iğne (gidiş-dönüş)" data-en="SC (back & forth)"></option></optgroup>
+      </select>
+    </div>
+    <div class="sahneler" id="sahneler">
+      <div class="sahne" id="sSema"><span class="etk" data-tr="Şema" data-en="Chart"></span><canvas id="cSema"></canvas></div>
+      <div class="sahne" id="sOn"><span class="etk" id="onEtk"></span><canvas id="cOn"></canvas></div>
+    </div>
+    <div class="durum"><span><span data-tr="Boyut" data-en="Size"></span>: <b id="dBoyut"></b></span><span id="dKonum"></span><span id="dOlcu"></span></div>
+  </div>
+
+  <div class="kart yan">
+    <div class="grup"><b data-tr="İlmek sayıları" data-en="Stitch counts"></b><div class="sayilar" id="sayilar"></div></div>
+    <div class="grup"><b data-tr="Sıra sıra renk talimatı" data-en="Row-by-row colour guide"></b><textarea id="talimat" readonly></textarea></div>
+    <div class="grup disa"><b data-tr="Dışa aktar" data-en="Export"></b>
+      <button id="pngSema" data-tr="▦ Şema + renk listesi (PNG)" data-en="▦ Chart + colour key (PNG)"></button>
+      <button id="pngOn" data-tr="🧶 Önizleme görseli (PNG)" data-en="🧶 Preview image (PNG)"></button>
+      <button id="txt" data-tr="📝 Renk talimatı (TXT)" data-en="📝 Colour guide (TXT)"></button>
+      <button id="jsonK" data-tr="💾 Şemayı kaydet (.json)" data-en="💾 Save chart (.json)"></button>
+      <button id="jsonA" data-tr="📂 Kayıtlı şemayı aç" data-en="📂 Open saved chart"></button><input type="file" id="dosya" accept=".json,application/json" hidden></div>
+  </div>
+</div>
+<div class="bildirim" id="bildirim"></div>
+<script>
+const AYAR = __AYAR__;      // {dil, tema, tur: 'orgu' | 'sc_tur' | 'sc_gd'}
+const EN = AYAR.dil === 'en', L = (tr, en) => EN ? en : tr;
+document.documentElement.lang = EN ? 'en' : 'tr';
+if (AYAR.tema === 'koyu') document.body.classList.add('koyu');
+document.querySelectorAll('[data-tr]').forEach(e => { const m = EN ? e.dataset.en : e.dataset.tr; if (e.tagName === 'OPTGROUP') e.label = m; else e.textContent = m; });
+const $ = id => document.getElementById(id);
+
+// ================================================================ durum
+const RENK_ADLARI = { '#f6c6d8':['Açık pembe','Light pink'], '#2a2527':['Siyah','Black'], '#d8313f':['Kırmızı','Red'], '#ffffff':['Beyaz','White'],
+  '#f2b43a':['Hardal','Mustard'], '#6a9a48':['Yeşil','Green'], '#5b8fd9':['Mavi','Blue'], '#a36bbd':['Mor','Purple'], '#f08a3c':['Turuncu','Orange'], '#8a5a3b':['Kahve','Brown'] };
+const renkAdi = (h, i) => RENK_ADLARI[h] ? L(...RENK_ADLARI[h]) : L(`Renk ${String.fromCharCode(65+i)}`, `Colour ${String.fromCharCode(65+i)}`);
+let W = 40, H = 36, hucre = new Uint8Array(W*H), palet = ['#f6c6d8', '#2a2527', '#d8313f', '#ffffff'], secili = 1, arac = 'kalem', tur = AYAR.tur || 'orgu', gorunum = 'ikisi', cs = 12;
+let yaziBekliyor = false, hayalet = null, geriY = [], ileriY = [];
+const ORAN = { orgu: 0.78, sc_tur: 0.92, sc_gd: 0.92 };   // ilmek yüksekliği / genişliği
+const TUR_ADI = { orgu: L('Örgü önizlemesi (düz ilmek)', 'Knit preview (stockinette)'), sc_tur: L('Tığ önizlemesi: sık iğne, tur', 'Crochet preview: SC in the round'), sc_gd: L('Tığ önizlemesi: sık iğne, gidiş-dönüş', 'Crochet preview: SC back & forth') };
+
+function rgb(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+function hexle(c){ return '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function ton(h, k){ return 'rgb(' + rgb(h).map(v => Math.max(0, Math.min(255, Math.round(k>1 ? v+(255-v)*(k-1) : v*k)))) + ')'; }
+function bildir(m) { const b = $('bildirim'); b.textContent = m; b.classList.add('goster'); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove('goster'), 2400); }
+const depo = { al(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, koy(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+
+// ================================================================ ilmek görselleri (renk + tür başına önbellek)
+const ONB = {};
+function bacak(x, a, b, gen, renk, S) {               // dolgun, bükümlü yaprak biçiminde iplik parçası
+  const d = Math.hypot(b[0]-a[0], b[1]-a[1]), ux = (b[0]-a[0])/d, uy = (b[1]-a[1])/d, nx = -uy, ny = ux, n = 14, sol = [], sag = [];
+  for (let i=0;i<=n;i++){ const t = i/n, w = gen*Math.pow(Math.sin(Math.PI*Math.min(.98, .08+t*.92)), .7)/2, p = [a[0]+ux*d*t, a[1]+uy*d*t];
+    sol.push([p[0]+nx*w, p[1]+ny*w]); sag.push([p[0]-nx*w, p[1]-ny*w]); }
+  const yol = () => { x.beginPath(); sol.forEach((q,i) => i ? x.lineTo(q[0],q[1]) : x.moveTo(q[0],q[1])); for (let i=n;i>=0;i--) x.lineTo(sag[i][0], sag[i][1]); x.closePath(); };
+  const g = x.createLinearGradient(a[0]-nx*gen, a[1]-ny*gen, a[0]+nx*gen, a[1]+ny*gen); g.addColorStop(0, ton(renk, 1.18)); g.addColorStop(.5, ton(renk, 1)); g.addColorStop(1, ton(renk, .74));
+  x.fillStyle = g; yol(); x.fill();
+  x.save(); yol(); x.clip(); x.strokeStyle = ton(renk, .68); x.globalAlpha = .45; x.lineWidth = Math.max(.6, S*.035);
+  for (let t=.12; t<1; t+=.16) { const p = [a[0]+ux*d*t, a[1]+uy*d*t]; x.beginPath(); x.moveTo(p[0]-nx*gen-ux*gen*.4, p[1]-ny*gen-uy*gen*.4); x.lineTo(p[0]+nx*gen+ux*gen*.4, p[1]+ny*gen+uy*gen*.4); x.stroke(); }
+  x.restore(); x.strokeStyle = ton(renk, .6); x.lineWidth = Math.max(.5, S*.025); yol(); x.stroke();
+}
+function cubukCiz(x, a, b, gen, renk, S) {            // yatay yuvarlak halka (tığ ilmeğinin üst halkası / arka çubuğu)
+  const g = x.createLinearGradient(0, a[1]-gen/2, 0, a[1]+gen/2); g.addColorStop(0, ton(renk, 1.2)); g.addColorStop(.55, ton(renk, .98)); g.addColorStop(1, ton(renk, .72));
+  x.fillStyle = g; x.beginPath(); x.roundRect(a[0], a[1]-gen/2, b[0]-a[0], gen, gen/2); x.fill();
+  x.strokeStyle = ton(renk, .62); x.lineWidth = Math.max(.5, S*.025); x.stroke();
+  x.save(); x.beginPath(); x.roundRect(a[0], a[1]-gen/2, b[0]-a[0], gen, gen/2); x.clip(); x.strokeStyle = ton(renk, .66); x.globalAlpha = .4; x.lineWidth = Math.max(.6, S*.035);
+  for (let px = a[0]+gen*.3; px < b[0]; px += gen*.55) { x.beginPath(); x.moveTo(px, a[1]-gen/2); x.lineTo(px+gen*.45, a[1]+gen/2); x.stroke(); } x.restore();
+}
+function ilmekResmi(renk, t, pw, ph, arka) {
+  const k = [renk, t, pw, ph, arka].join('|'); if (ONB[k]) return ONB[k];
+  const c = document.createElement('canvas'), ex = Math.ceil(ph*.45); c.width = Math.ceil(pw); c.height = Math.ceil(ph + ex); const x = c.getContext('2d'), S = pw;
+  if (t === 'orgu') {                                   // düz ilmek: iki yaprak, V
+    bacak(x, [pw*.1, ph*.02], [pw*.52, ph*1.18], pw*.5, renk, S); bacak(x, [pw*.9, ph*.02], [pw*.48, ph*1.18], pw*.5, renk, S);
+  } else if (!arka) {                                   // sık iğne ön yüz: üstte halka, altta eğik V gövde
+    bacak(x, [pw*.16, ph*.30], [pw*.58, ph*1.16], pw*.5, renk, S); bacak(x, [pw*.86, ph*.30], [pw*.62, ph*1.16], pw*.46, renk, S);
+    cubukCiz(x, [-pw*.04, ph*.2], [pw*1.04, ph*.2], ph*.42, renk, S);
+  } else {                                              // sık iğne arka yüz: yatay çubuklar
+    cubukCiz(x, [-pw*.04, ph*.26], [pw*1.04, ph*.26], ph*.5, renk, S); bacak(x, [pw*.22, ph*.5], [pw*.6, ph*1.15], pw*.44, renk, S); bacak(x, [pw*.84, ph*.5], [pw*.64, ph*1.15], pw*.4, renk, S);
+    cubukCiz(x, [pw*.06, ph*.72], [pw*.94, ph*.72], ph*.36, renk, S);
+  }
+  return ONB[k] = c;
+}
+function onizlemeCiz(ctx, pw, ox=0, oy=0) {
+  const ph = pw * ORAN[tur];
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++) { ctx.fillStyle = ton(palet[hucre[r*W+c]], tur === 'orgu' ? .5 : .66); ctx.fillRect(ox+c*pw, oy+r*ph, pw+.6, ph+.6); }
+  for (let r=0;r<H;r++) { const sira = H - r, arka = tur === 'sc_gd' && sira % 2 === 0;
+    for (let c=0;c<W;c++) ctx.drawImage(ilmekResmi(palet[hucre[r*W+c]], tur, pw, ph, arka), ox+c*pw, oy+r*ph); }
+}
+function semaCiz(ctx, s, ox=0, oy=0, kenar=false) {
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++) { ctx.fillStyle = palet[hucre[r*W+c]]; ctx.fillRect(ox+c*s, oy+r*s, s, s); }
+  for (let i=0;i<=W;i++){ const k = (W-i)%10 === 0; ctx.fillStyle = k ? 'rgba(80,40,60,.55)' : 'rgba(80,40,60,.16)'; ctx.fillRect(ox+i*s-(k?1:.5), oy, k?2:1, H*s); }
+  for (let j=0;j<=H;j++){ const k = (H-j)%10 === 0; ctx.fillStyle = k ? 'rgba(80,40,60,.55)' : 'rgba(80,40,60,.16)'; ctx.fillRect(ox, oy+j*s-(k?1:.5), W*s, k?2:1); }
+}
+
+// ================================================================ çizim döngüsü
+const cSema = $('cSema'), cOn = $('cOn');
+function boyutla() {
+  const dpr = window.devicePixelRatio || 1, pw = cs, ph = cs*ORAN[tur];
+  cSema.width = W*cs*dpr; cSema.height = H*cs*dpr; cSema.style.width = W*cs+'px'; cSema.style.height = H*cs+'px';
+  cOn.width = W*pw*dpr; cOn.height = H*ph*dpr; cOn.style.width = W*pw+'px'; cOn.style.height = H*ph+'px';
+}
+let bekleyen = false;
+function ciz() { if (bekleyen) return; bekleyen = true; requestAnimationFrame(() => { bekleyen = false;
+  const dpr = window.devicePixelRatio || 1;
+  let x = cSema.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); semaCiz(x, cs);
+  if (hayalet) { x.fillStyle = palet[secili]; x.globalAlpha = .55; hayalet.noktalar.forEach(([r,c]) => { const R = hayalet.r + r, C = hayalet.c + c; if (R>=0&&C>=0&&R<H&&C<W) x.fillRect(C*cs, R*cs, cs, cs); }); x.globalAlpha = 1; }
+  x = cOn.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); onizlemeCiz(x, cs);
+  ozet(); }); }
+function ozet() {
+  $('dBoyut').textContent = `${W} × ${H}`;
+  const say = palet.map(() => 0); hucre.forEach(v => say[v]++);
+  $('sayilar').innerHTML = palet.map((h, i) => `<div class="sayi"><i style="background:${h}"></i><span><b>${renkAdi(h, i)}</b>${i === 0 ? ' · ' + L('zemin', 'background') : ''}</span><span>${say[i]}</span></div>`).join('');
+  const g = { orgu:[22, 30], sc_tur:[16, 18], sc_gd:[16, 18] }[tur];        // 10 cm'de yaklaşık ilmek × sıra
+  $('dOlcu').textContent = L(`Yaklaşık ${(W/g[0]*10).toFixed(0)} × ${(H/g[1]*10).toFixed(0)} cm (${g[0]} ilmek × ${g[1]} sıra / 10 cm)`, `About ${(W/g[0]*10).toFixed(0)} × ${(H/g[1]*10).toFixed(0)} cm (${g[0]} sts × ${g[1]} rows / 10 cm)`);
+  $('talimat').value = talimat();
+}
+function talimat() {
+  const ad = i => renkAdi(palet[i], i), satir = [];
+  satir.push(TUR_ADI[tur].toUpperCase(), L(`${W} ilmek × ${H} sıra. 1. sıra şemanın en altındadır.`, `${W} stitches × ${H} rows. Row 1 is the bottom of the chart.`));
+  satir.push(tur === 'sc_tur' ? L('Her tur sağdan sola okunur.', 'Read every round right to left.') : L('Ön yüz sıraları sağdan sola, arka yüz sıraları soldan sağa okunur.', 'Read RS rows right to left and WS rows left to right.'), '');
+  for (let s=1; s<=H; s++) { const r = H - s, ters = tur !== 'sc_tur' && s % 2 === 0, dizi = [];
+    for (let k=0;k<W;k++) { const c = ters ? k : W-1-k; const v = hucre[r*W+c]; if (dizi.length && dizi[dizi.length-1][0] === v) dizi[dizi.length-1][1]++; else dizi.push([v, 1]); }
+    const bas = tur === 'sc_tur' ? L(`${s}. tur`, `Rnd ${s}`) : L(`${s}. sıra (${ters ? 'arka' : 'ön'})`, `Row ${s} (${ters ? 'WS' : 'RS'})`);
+    satir.push(`${bas}: ` + dizi.map(([v, n]) => `${n} ${ad(v)}`).join(', ')); }
+  return satir.join('\n');
+}
+
+// ================================================================ düzenleme
+function kaydet() { clearTimeout(kaydet.t); kaydet.t = setTimeout(() => depo.koy('loopify_renkli_sema', { W, H, hucre: Array.from(hucre), palet }), 300); }
+function gecmis() { geriY.push({W, H, hucre: hucre.slice(), palet: palet.slice()}); if (geriY.length > 60) geriY.shift(); ileriY = []; }
+function yukle(d) { W = d.W; H = d.H; hucre = Uint8Array.from(d.hucre); palet = d.palet.slice(); secili = Math.min(secili, palet.length-1); $('genislik').value = W; $('yukseklik').value = H; renkleriYaz(); boyutla(); ciz(); }
+function koy(r, c, v) { const n = [[r,c]], a = $('ayna').value;
+  if (a === 'dikey') n.push([r, W-1-c]); if (a === 'yatay') n.push([H-1-r, c]);
+  n.forEach(([R, C]) => { if (R>=0&&C>=0&&R<H&&C<W) hucre[R*W+C] = v; }); }
+function doldur(r, c, v) { const h = hucre[r*W+c]; if (h === v) return; const y = [[r,c]];
+  while (y.length) { const [R, C] = y.pop(); if (R<0||C<0||R>=H||C>=W||hucre[R*W+C] !== h) continue; hucre[R*W+C] = v; y.push([R+1,C],[R-1,C],[R,C+1],[R,C-1]); } }
+function hucreAl(e, cv) { const b = cv.getBoundingClientRect(), pw = cs, ph = cv === cOn ? cs*ORAN[tur] : cs;
+  return [Math.floor((e.clientY - b.top) / ph), Math.floor((e.clientX - b.left) / pw)]; }
+function yaziMatrisi(metin, boy) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), f = `900 ${boy*10}px "Arial Black", Arial, sans-serif`;
+  x.font = f; const g = Math.ceil(x.measureText(metin).width) + 4; c.width = g; c.height = boy*13; x.font = f; x.textBaseline = 'top'; x.fillStyle = '#000'; x.fillText(metin, 2, boy*1.2);
+  const d = x.getImageData(0, 0, c.width, c.height).data, gen = Math.max(1, Math.round(g / 10)), yuk = boy*13/10, n = [];
+  let rmin = 1e9, rmax = -1;
+  for (let r=0; r<Math.round(yuk); r++) for (let k=0; k<gen; k++) { let dolu = 0, top = 0;
+    for (let yy = Math.floor(r*10); yy < Math.min(c.height, (r+1)*10); yy++) for (let xx = k*10; xx < Math.min(c.width, (k+1)*10); xx++) { top++; if (d[(yy*c.width+xx)*4+3] > 128) dolu++; }
+    if (dolu/top > .42) { n.push([r, k]); rmin = Math.min(rmin, r); rmax = Math.max(rmax, r); } }
+  return n.map(([r, k]) => [r - rmin, k]);
+}
+let basili = false, sonH = null;
+function uygula(r, c, ilk) {
+  if (r<0||c<0||r>=H||c>=W) return;
+  if (yaziBekliyor) { if (!ilk) return; gecmis(); hayalet.noktalar.forEach(([dr, dc]) => koy(r+dr, c+dc, secili)); yaziBekliyor = false; hayalet = null; $('yaziYerlestir').classList.remove('aktif'); kaydet(); return; }
+  if (arac === 'damla') { secili = hucre[r*W+c]; renkleriYaz(); return; }
+  if (arac === 'doldur') { if (ilk) doldur(r, c, secili); return; }
+  const v = arac === 'silgi' ? 0 : secili;
+  if (sonH) { const [R, C] = sonH, n = Math.max(Math.abs(r-R), Math.abs(c-C)); for (let i=1;i<=n;i++) koy(Math.round(R+(r-R)*i/n), Math.round(C+(c-C)*i/n), v); } else koy(r, c, v);
+  sonH = [r, c];
+}
+[cSema, cOn].forEach(cv => {
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => { const [r, c] = hucreAl(e, cv); basili = true; sonH = null; cv.setPointerCapture(e.pointerId);
+    if (!yaziBekliyor) gecmis(); const eski = arac; if (e.button === 2) arac = 'silgi'; uygula(r, c, true); arac = eski; if (e.button === 2) basili = 'sag'; ciz(); });
+  cv.addEventListener('pointermove', e => { const [r, c] = hucreAl(e, cv);
+    $('dKonum').textContent = (r>=0&&c>=0&&r<H&&c<W) ? (tur === 'sc_tur' ? L(`Tur ${H-r} · İlmek ${W-c}`, `Rnd ${H-r} · St ${W-c}`) : L(`Sıra ${H-r} · İlmek ${W-c}`, `Row ${H-r} · St ${W-c}`)) : '';
+    if (yaziBekliyor) { hayalet.r = r; hayalet.c = c; ciz(); return; }
+    if (basili && (arac === 'kalem' || arac === 'silgi' || basili === 'sag')) { const eski = arac; if (basili === 'sag') arac = 'silgi'; uygula(r, c, false); arac = eski; ciz(); } });
+  const birak = () => { if (basili) { basili = false; sonH = null; kaydet(); } };
+  cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
+});
+function renkleriYaz() {
+  $('renkler').innerHTML = palet.map((h, i) => `<button class="renk${i === secili ? ' secili' : ''}${i === 0 ? ' zemin' : ''}" data-i="${i}" style="background:${h}" title="${renkAdi(h, i)}"></button>`).join('')
+    + (palet.length < 12 ? `<button class="renk ekle" id="renkEkle" title="${L('Renk ekle', 'Add colour')}">+</button>` : '');
+  document.querySelectorAll('.renk[data-i]').forEach(b => { b.onclick = () => { secili = +b.dataset.i; if (arac === 'silgi' || arac === 'damla') aracSec('kalem'); renkleriYaz(); };
+    b.ondblclick = () => { if (+b.dataset.i === 0 || palet.length <= 2) return; gecmis(); const i = +b.dataset.i;            // çift tık: rengi sil (zemine çevir)
+      hucre = hucre.map(v => v === i ? 0 : v > i ? v-1 : v); palet.splice(i, 1); secili = 1; renkleriYaz(); ciz(); kaydet(); }; });
+  if ($('renkEkle')) $('renkEkle').onclick = () => { palet.push(['#f2b43a','#6a9a48','#5b8fd9','#a36bbd','#f08a3c','#8a5a3b','#ffffff','#2a2527'][palet.length % 8]); secili = palet.length-1; renkleriYaz(); ciz(); kaydet(); };
+  $('renkDuzenle').value = palet[secili]; $('renkBilgi').textContent = `${renkAdi(palet[secili], secili)} · ${L('çift tık: sil', 'double-click: remove')}`;
+}
+$('renkDuzenle').oninput = e => { palet[secili] = e.target.value; renkleriYaz(); ciz(); kaydet(); };
+$('renkDuzenle').onchange = () => gecmis();
+function aracSec(a) { arac = a; document.querySelectorAll('[data-arac]').forEach(b => b.classList.toggle('aktif', b.dataset.arac === a)); }
+document.querySelectorAll('[data-arac]').forEach(b => b.onclick = () => aracSec(b.dataset.arac));
+const geriAl = () => { if (!geriY.length) return; ileriY.push({W, H, hucre: hucre.slice(), palet: palet.slice()}); yukle(geriY.pop()); kaydet(); };
+const ileriAl = () => { if (!ileriY.length) return; geriY.push({W, H, hucre: hucre.slice(), palet: palet.slice()}); yukle(ileriY.pop()); kaydet(); };
+$('geri').onclick = geriAl; $('ileri').onclick = ileriAl;
+window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.ctrlKey||e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? ileriAl() : geriAl(); } if ((e.ctrlKey||e.metaKey) && k === 'y') { e.preventDefault(); ileriAl(); }
+  if (k === 'escape' && yaziBekliyor) { yaziBekliyor = false; hayalet = null; $('yaziYerlestir').classList.remove('aktif'); ciz(); } });
+$('yakin').onclick = () => { cs = Math.min(40, cs + 2); boyutla(); ciz(); };
+$('uzak').onclick = () => { cs = Math.max(4, cs - 2); boyutla(); ciz(); };
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gorunum = b.dataset.g; document.querySelectorAll('[data-g]').forEach(o => o.classList.toggle('aktif', o === b));
+  $('sSema').style.display = gorunum === 'onizleme' ? 'none' : ''; $('sOn').style.display = gorunum === 'sema' ? 'none' : ''; $('sahneler').classList.toggle('tek', gorunum !== 'ikisi'); sigdir(); boyutla(); ciz(); });
+$('tur').value = tur; $('onEtk').textContent = TUR_ADI[tur];
+$('tur').onchange = e => { tur = e.target.value; $('onEtk').textContent = TUR_ADI[tur]; boyutla(); ciz(); };
+$('boyutUygula').onclick = () => { const nw = Math.max(8, Math.min(150, +$('genislik').value || W)), nh = Math.max(8, Math.min(150, +$('yukseklik').value || H)); if (nw === W && nh === H) return;
+  gecmis(); const y = new Uint8Array(nw*nh), dx = Math.floor((nw-W)/2), dy = nh - H;          // alt kenar (1. sıra) sabit kalsın
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++) { const R = r+dy, C = c+dx; if (R>=0&&C>=0&&R<nh&&C<nw) y[R*nw+C] = hucre[r*W+c]; }
+  W = nw; H = nh; hucre = y; sigdir(); boyutla(); ciz(); kaydet(); };
+$('yaziBoy').oninput = e => $('yaziBoyD').textContent = e.target.value;
+$('yaziYerlestir').onclick = () => { const m = $('yazi').value.trim(); if (!m) return; hayalet = { noktalar: yaziMatrisi(m, +$('yaziBoy').value), r: 0, c: 0 };
+  yaziBekliyor = true; $('yaziYerlestir').classList.add('aktif'); bildir(L('Şemada yazının sol üst köşesini seç (Esc: vazgeç)', 'Click the top-left spot for the text (Esc to cancel)')); };
+// ---- fotoğraftan şema: k-ortalama ile renk azaltma
+$('renkSayi').oninput = e => $('renkSayiD').textContent = e.target.value;
+$('fotoSec').onclick = () => $('foto').click();
+$('foto').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image();
+  img.onload = () => { const k = +$('renkSayi').value, nw = W, nh = Math.max(8, Math.min(150, Math.round(nw * img.height / img.width / ORAN[tur])));
+    const c = document.createElement('canvas'); c.width = nw; c.height = nh; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, nw, nh);
+    const d = x.getImageData(0, 0, nw, nh).data, px = []; for (let i=0;i<d.length;i+=4) px.push(d[i+3] < 40 ? [255,255,255] : [d[i], d[i+1], d[i+2]]);
+    let mer = [px[0]]; while (mer.length < k) { let en = -1, eb = 0; px.forEach(p => { const m = Math.min(...mer.map(q => (p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2)); if (m > eb) { eb = m; en = p; } }); if (en === -1) break; mer.push(en.slice()); }
+    let atama = new Array(px.length).fill(0);
+    for (let it=0; it<12; it++) { atama = px.map(p => { let b = 0, bd = 1e12; mer.forEach((q, j) => { const dd = (p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2; if (dd < bd) { bd = dd; b = j; } }); return b; });
+      const top = mer.map(() => [0,0,0,0]); px.forEach((p, i) => { const t = top[atama[i]]; t[0]+=p[0]; t[1]+=p[1]; t[2]+=p[2]; t[3]++; });
+      mer = mer.map((q, j) => top[j][3] ? [top[j][0]/top[j][3], top[j][1]/top[j][3], top[j][2]/top[j][3]] : q); }
+    const say = mer.map((_, j) => atama.filter(a => a === j).length), sira = mer.map((_, j) => j).filter(j => say[j] > 0).sort((a, b) => say[b] - say[a]), yeniNo = {};
+    sira.forEach((j, i) => yeniNo[j] = i);
+    gecmis(); W = nw; H = nh; palet = sira.map(j => hexle(mer[j])); hucre = Uint8Array.from(atama.map(a => yeniNo[a])); secili = Math.min(1, palet.length-1);
+    $('genislik').value = W; $('yukseklik').value = H; sigdir(); renkleriYaz(); boyutla(); ciz(); kaydet(); bildir(L(`Şema hazır: ${W} × ${H}, ${palet.length} renk`, `Chart ready: ${W} × ${H}, ${palet.length} colours`)); };
+  img.src = URL.createObjectURL(f); e.target.value = ''; };
+// ---- dışa aktarma
+function indir(kaynak, ad) { const yap = b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+  kaynak instanceof Blob ? yap(kaynak) : kaynak.toBlob(yap, 'image/png'); }
+$('pngSema').onclick = () => { const s = Math.max(10, Math.min(24, Math.floor(1100 / Math.max(W, H)))), say = palet.map(() => 0); hucre.forEach(v => say[v]++);
+  const c = document.createElement('canvas'), ust = 70, lej = 40 + Math.ceil(palet.length/3)*28; c.width = Math.max(W*s + 100, 700); c.height = ust + H*s + 30 + lej; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#7a2e50'; x.font = '800 24px Nunito, sans-serif'; x.fillText(L('Renkli şema', 'Colour chart'), 40, 38);
+  x.fillStyle = '#8a4a63'; x.font = '600 14px Nunito, sans-serif'; x.fillText(`${W} × ${H} · ${TUR_ADI[tur]} · Loopify`, 40, 58);
+  semaCiz(x, s, 50, ust); x.font = '700 10px sans-serif'; x.fillStyle = '#7a2e50'; x.textAlign = 'left';
+  for (let sr=1; sr<=H; sr++) { if (sr % 2 && sr % 5 && sr !== 1) continue; const y = ust + (H-sr)*s + s*.7; (tur !== 'sc_tur' && sr % 2 === 0) ? (x.textAlign = 'right', x.fillText(sr, 46, y)) : (x.textAlign = 'left', x.fillText(sr, 54 + W*s, y)); }
+  x.textAlign = 'left'; let y0 = ust + H*s + 46; x.font = '800 15px Nunito, sans-serif'; x.fillText(L('Renkler', 'Colours'), 40, y0); y0 += 10;
+  palet.forEach((h, i) => { const kx = 40 + (i%3)*220, ky = y0 + Math.floor(i/3)*28; x.fillStyle = h; x.fillRect(kx, ky, 20, 20); x.strokeStyle = 'rgba(0,0,0,.25)'; x.strokeRect(kx+.5, ky+.5, 19, 19);
+    x.fillStyle = '#5a3346'; x.font = '700 13px Nunito, sans-serif'; x.fillText(`${renkAdi(h, i)} · ${say[i]} ${L('ilmek', 'sts')}`, kx+28, ky+15); });
+  indir(c, 'loopify_renkli_sema.png'); };
+$('pngOn').onclick = () => { const pw = Math.max(8, Math.min(24, Math.floor(1400 / W))), c = document.createElement('canvas'); c.width = W*pw; c.height = Math.ceil(H*pw*ORAN[tur]); onizlemeCiz(c.getContext('2d'), pw); indir(c, `loopify_onizleme_${tur}.png`); };
+$('txt').onclick = () => indir(new Blob([talimat()], {type:'text/plain;charset=utf-8'}), 'loopify_renk_talimati.txt');
+$('jsonK').onclick = () => indir(new Blob([JSON.stringify({ W, H, hucre: Array.from(hucre), palet })], {type:'application/json'}), 'loopify_renkli_sema.json');
+$('jsonA').onclick = () => $('dosya').click();
+$('dosya').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.W || !d.H || d.hucre.length !== d.W*d.H || !Array.isArray(d.palet)) throw 0; gecmis(); yukle(d); kaydet(); bildir(L('Şema açıldı', 'Chart opened')); }
+  catch (_) { bildir(L('Bu dosya bir Loopify renkli şeması değil', 'This is not a Loopify colour chart')); } }); e.target.value = ''; };
+window.addEventListener('storage', e => { if (e.key === 'loopify_renkli_sema' && e.newValue) { try { yukle(JSON.parse(e.newValue)); } catch (_) {} } });
+
+// ================================================================ başlangıç: kayıt ya da örnek desen
+function sigdir() { const g = $('sahneler').clientWidth || 640; cs = Math.max(4, Math.min(18, Math.floor(((gorunum === 'ikisi' ? g/2 : g) - 40) / W))); }
+const k = depo.al('loopify_renkli_sema');
+if (k && k.W && k.hucre && k.hucre.length === k.W*k.H) { W = k.W; sigdir(); yukle(k); }
+else {
+  [[ 'LOOP', 9, 4, 5, 1 ], [ 'IFY', 9, 15, 9, 1 ]].forEach(([m, boy, r0, c0, v]) => yaziMatrisi(m, boy).forEach(([r, c]) => { const R = r0 + r, C = c0 + c; if (R<H&&C<W) hucre[R*W+C] = v; }));
+  for (let r=0;r<10;r++) for (let c=0;c<W;c++) { const x = (c - 19.5)/6.2, y = (r - 5.3)/4.4;      // kalp
+    if (Math.pow(x*x + y*y - 1, 3) - x*x*Math.pow(-y, 3) < 0) hucre[(r+26)*W+c] = 2; }
+  sigdir(); $('genislik').value = W; $('yukseklik').value = H; renkleriYaz(); boyutla(); ciz();
+}
+</script>
+</body>
+</html>

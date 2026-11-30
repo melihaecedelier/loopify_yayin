@@ -397,10 +397,10 @@ TERCIH_CSS = """
 .st-key-tercihler { margin:0 0 -6px; }
 .st-key-tercihler [data-testid="stHorizontalBlock"] { justify-content:flex-end; gap:8px; }
 .st-key-tercihler [data-testid="stColumn"], .st-key-tercihler [data-testid="column"] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; }
-.st-key-tercihler [role="radiogroup"] { display:flex; flex-wrap:nowrap; gap:2px; padding:3px; border-radius:999px;
+.st-key-tercihler [role="radiogroup"] { display:flex !important; flex-wrap:nowrap !important; gap:2px !important; min-height:0 !important; padding:3px; border-radius:999px;
   background:rgba(255,255,255,.75); border:1px solid #f3d3de; box-shadow:0 4px 12px rgba(224,89,139,.10); width:fit-content; }
 .st-key-tercihler [role="radiogroup"] label { margin:0 !important; padding:4px 12px !important; border-radius:999px; cursor:pointer; background:transparent; transition:background .2s ease; }
-.st-key-tercihler [role="radiogroup"] label > div:first-of-type { display:none !important; }
+.st-key-tercihler [role="radiogroup"] label > div > div:has(> div:empty) { display:none !important; }
 .st-key-tercihler [role="radiogroup"] label p, .st-key-tercihler [role="radiogroup"] label div { font-weight:800 !important; font-size:.82rem !important; margin:0;
   white-space:nowrap; color:#e0598b !important; -webkit-text-fill-color:#e0598b !important; opacity:1 !important; }
 .st-key-tercihler [role="radiogroup"] label:hover, .st-key-tercihler [role="radiogroup"] label:has(input:checked) { background:linear-gradient(135deg,#f38bb0,#e0598b) !important; }
@@ -640,13 +640,22 @@ BILESEN_CSS = """
 [data-testid="stRadio"] [role="radiogroup"] label { opacity:1 !important; }
 [data-testid="stRadio"] [role="radiogroup"] label p, [data-testid="stRadio"] [role="radiogroup"] label [data-testid="stMarkdownContainer"] {
   color:#c2457a !important; -webkit-text-fill-color:#c2457a !important; opacity:1 !important; font-weight:700 !important; }
-[data-testid="stRadio"] [role="radiogroup"] label > div:first-of-type { background:#fff !important; border:2px solid #f0a3bf !important; }
-[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div:first-of-type { background:#e0598b !important; border-color:#e0598b !important; }
-[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div:first-of-type > div { background:#fff !important; }
+[data-testid="stRadio"] [role="radiogroup"] label > div > div:has(> div:empty) { background:#fff !important; border:2px solid #f0a3bf !important; }
+[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div > div:has(> div:empty) { background:#e0598b !important; border-color:#e0598b !important; }
+[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div > div:has(> div:empty) > div { background:#fff !important; }
 /* onay kutusu ve anahtar */
 [data-testid="stCheckbox"] label p, [data-testid="stCheckbox"] label [data-testid="stMarkdownContainer"] { color:#b03f6c !important; -webkit-text-fill-color:#b03f6c !important; opacity:1 !important; font-weight:700 !important; }
-[data-testid="stCheckbox"] label > div:first-of-type { background:#f6d6e2 !important; border-color:#f0a3bf !important; }
-[data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type { background:#e0598b !important; border-color:#e0598b !important; }
+[data-testid="stCheckbox"] label > div:not(:has(input)):not([data-testid]):not(:has(> div:empty)) { background:#fff !important; border-color:#f0a3bf !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:not(:has(input)):not([data-testid]):not(:has(> div:empty)) { background:#e0598b !important; border-color:#e0598b !important; }
+/* anahtar (toggle): ray + yuvarlak düğme */
+[data-testid="stCheckbox"] label > div:has(> div:empty):not(:has(input)) {
+  width:40px !important; min-width:40px !important; height:22px !important; padding:0 3px !important; margin-top:0 !important; box-sizing:border-box !important;
+  border-radius:999px !important; background:#f6d6e2 !important; border:1.5px solid #f0a3bf !important; display:flex !important; align-items:center !important; }
+[data-testid="stCheckbox"] label > div:has(> div:empty):not(:has(input)) > div {
+  width:15px !important; min-width:15px !important; height:15px !important; border-radius:50% !important; background:#fff !important;
+  box-shadow:0 1px 3px rgba(122,46,80,.35) !important; transform:translateX(0) !important; transition:transform .15s ease !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:has(> div:empty):not(:has(input)) { background:#e0598b !important; border-color:#e0598b !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:has(> div:empty):not(:has(input)) > div { transform:translateX(16px) !important; }
 /* açılır liste */
 [data-baseweb="select"] > div { background:#fff !important; border:1.5px solid #f6c3d6 !important; border-radius:14px !important; box-shadow:0 4px 12px rgba(224,89,139,.08); }
 [data-baseweb="select"] > div:hover { border-color:#e0598b !important; }
@@ -692,8 +701,12 @@ BILESEN_KOYU_CSS = """
 .stApp, .stApp [data-testid="stMarkdownContainer"] { color:#f0dbe6; }
 [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *, [data-testid="stCheckbox"] label p { color:#ffc2d8 !important; -webkit-text-fill-color:#ffc2d8 !important; }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color:#d9a9bf !important; -webkit-text-fill-color:#d9a9bf !important; }
+[data-testid="stCheckbox"] label > div:has(> div:empty):not(:has(input)) { background:#3a2430 !important; border-color:#7a3f5c !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:has(> div:empty):not(:has(input)) { background:#e0598b !important; border-color:#e0598b !important; }
+[data-testid="stCheckbox"] label > div:not(:has(input)):not([data-testid]):not(:has(> div:empty)) { background:#2a1a23 !important; border-color:#7a3f5c !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:not(:has(input)):not([data-testid]):not(:has(> div:empty)) { background:#e0598b !important; border-color:#e0598b !important; }
 [data-testid="stRadio"] [role="radiogroup"] label p { color:#ff9cc0 !important; -webkit-text-fill-color:#ff9cc0 !important; }
-[data-testid="stRadio"] [role="radiogroup"] label > div:first-of-type { background:#2a1a23 !important; border-color:#7a3f5c !important; }
+[data-testid="stRadio"] [role="radiogroup"] label:not(:has(input:checked)) > div > div:has(> div:empty) { background:#2a1a23 !important; border-color:#7a3f5c !important; }
 [data-baseweb="select"] > div { background:#211419 !important; border-color:#5a3346 !important; }
 [data-baseweb="select"] div, [data-baseweb="select"] span, [data-baseweb="select"] input { color:#ffc2d8 !important; -webkit-text-fill-color:#ffc2d8 !important; }
 [data-baseweb="popover"] ul[role="listbox"], [data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] [role="option"] { background:#2a1a23 !important; border-color:#5a3346 !important; color:#ff9cc0 !important; -webkit-text-fill-color:#ff9cc0 !important; }
